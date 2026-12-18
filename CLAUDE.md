@@ -5,7 +5,7 @@ Live at https://skalatsky.dev/ via GitHub Pages from this repo, main branch, roo
 Pushing to main deploys live. Prefer a branch and pull request unless Max says ship direct.
 
 ## Hard rules
-- One self-contained index.html. No external requests, fonts, scripts, or trackers.
+- index.html plus local assets in assets/. No external requests, fonts, scripts, or trackers. Chosen Gemini artwork is used exactly, never redrawn or substituted.
 - No personal details in the site or repo: no child name, photo, team, school, or location.
 - Login is a profile picker only: avatar plus optional nickname, guest play allowed.
   No email, no password, no PIN, no accounts. Profiles, stars, and best scores
