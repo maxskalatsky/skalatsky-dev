@@ -108,26 +108,54 @@
 
   /* Penalty */
   .scene{position:relative;border-radius:22px;overflow:hidden;border:3px solid rgba(255,255,255,.25);box-shadow:0 18px 40px rgba(0,0,0,.35);background:linear-gradient(#0b2d63 0 34%,#123f7d 34% 46%,#1d9e4b 46% 100%);aspect-ratio:16/11;min-height:340px}
+  #pScene{max-width:680px;margin:0 auto}
+  .scene.pressure{border-color:#ffd93d;animation:pressurePulse 1.1s ease-in-out infinite}
+  @keyframes pressurePulse{50%{box-shadow:0 0 0 6px rgba(255,217,61,.45),0 18px 40px rgba(0,0,0,.35)}}
   .crowd{position:absolute;inset:0 0 54% 0;opacity:.55;background-image:radial-gradient(circle,#fff 1.6px,transparent 1.7px),radial-gradient(circle,#ffd93d 1.4px,transparent 1.5px),radial-gradient(circle,#6ecbff 1.4px,transparent 1.5px);background-size:22px 18px,30px 24px,26px 20px}
+  .scene.pressure .crowd{animation:crowdJump .5s ease-in-out infinite alternate}
+  @keyframes crowdJump{to{transform:translateY(-4px);opacity:.85}}
   .light{position:absolute;top:14px;width:74px;height:34px;border-radius:10px;background:#eaf7ff;box-shadow:0 0 34px 14px rgba(190,230,255,.55)}
   .light.left{left:22px;transform:rotate(-6deg)}.light.right{right:22px;transform:rotate(6deg)}
   .pitch-lines{position:absolute;left:8%;right:8%;bottom:7%;height:34%;border:3px solid rgba(255,255,255,.65);border-bottom:0;border-radius:50% 50% 0 0/100% 100% 0 0}
-  .goal{position:absolute;left:50%;top:24%;width:min(58%,480px);aspect-ratio:2.15;transform:translateX(-50%);border:7px solid #fff;border-radius:6px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 2px,transparent 2px 26px),repeating-linear-gradient(0deg,rgba(255,255,255,.35) 0 2px,transparent 2px 22px),rgba(190,230,255,.14);cursor:crosshair;touch-action:manipulation}
-  .corner{position:absolute;width:17%;height:30%;border:2px dashed rgba(255,217,61,.85);border-radius:6px;pointer-events:none}
-  .corner.tl{left:3px;top:3px}.corner.tr{right:3px;top:3px}
-  .goalie{position:absolute;left:50%;bottom:2%;width:17%;aspect-ratio:.62;transform:translateX(-50%);transition:left .45s ease,bottom .45s ease,transform .45s ease;pointer-events:none}
+  .goal{position:absolute;left:50%;top:24%;width:min(58%,480px);aspect-ratio:2.15;transform:translateX(-50%);border:7px solid #fff;border-radius:6px;cursor:crosshair;touch-action:none;overflow:visible}
+  .net{position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 2px,transparent 2px 26px),repeating-linear-gradient(0deg,rgba(255,255,255,.35) 0 2px,transparent 2px 22px),rgba(190,230,255,.14);pointer-events:none}
+  .net.shake{animation:netShake .6s ease-out}
+  @keyframes netShake{20%{transform:scale(1.03,1.05)}45%{transform:scale(.99,.98)}70%{transform:scale(1.01,1.02)}}
+  .zone{position:absolute;width:18%;height:32%;border:2px dashed rgba(255,217,61,.9);border-radius:6px;pointer-events:none;display:grid;place-items:center;font-weight:900;font-size:clamp(13px,2.4vw,18px);color:#ffd93d}
+  .zone.two{border-color:#00C99C;color:#fff;background:rgba(7,27,58,.25)}
+  .zone.tl{left:3px;top:3px}.zone.tr{right:3px;top:3px}.zone.bl{left:3px;bottom:3px}.zone.br{right:3px;bottom:3px}
+  .goalie{position:absolute;left:50%;bottom:2%;width:17%;aspect-ratio:.62;transform:translateX(-50%);transition:left .38s ease-out,bottom .38s ease-out,transform .38s ease-out;pointer-events:none;z-index:2}
+  .gk{position:absolute;inset:0;transition:transform .35s ease}
+  .gk.lean-l{transform:translateX(-14%) rotate(-12deg)}.gk.lean-r{transform:translateX(14%) rotate(12deg)}
+  .gk.lean-l.bob{animation:bobL .55s ease-in-out infinite alternate}.gk.lean-r.bob{animation:bobR .55s ease-in-out infinite alternate}
+  @keyframes bobL{from{transform:translateX(-10%) rotate(-9deg)}to{transform:translateX(-20%) translateY(-6%) rotate(-15deg)}}
+  @keyframes bobR{from{transform:translateX(10%) rotate(9deg)}to{transform:translateX(20%) translateY(-6%) rotate(15deg)}}
   .goalie .head{position:absolute;left:50%;top:0;width:42%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:#f2c29b;border:3px solid #17365d}
   .goalie .body{position:absolute;left:24%;top:30%;width:52%;height:42%;border-radius:14px;background:#ff5964;border:3px solid #17365d}
   .goalie .arm{position:absolute;top:34%;width:42%;height:13%;border-radius:999px;background:#ff5964;border:3px solid #17365d}
   .goalie .arm.l{left:-8%;transform:rotate(28deg)}.goalie .arm.r{right:-8%;transform:rotate(-28deg)}
   .goalie .legs{position:absolute;left:28%;bottom:0;width:44%;height:30%;background:linear-gradient(90deg,#17365d 0 42%,transparent 42% 58%,#17365d 58%)}
-  .aim{position:absolute;width:34px;height:34px;margin:-17px;border:4px solid #ffd93d;border-radius:50%;display:none;pointer-events:none}
-  .aim::after{content:"";position:absolute;inset:11px;border-radius:50%;background:#ffd93d}
-  .ball{position:absolute;left:50%;bottom:7%;width:54px;height:54px;margin-left:-27px;border-radius:50%;background:radial-gradient(circle at 50% 42%,#222 0 18%,transparent 19%),radial-gradient(circle at 22% 28%,#222 0 13%,transparent 14%),radial-gradient(circle at 78% 28%,#222 0 13%,transparent 14%),#fff;border:3px solid #d7e3ee;box-shadow:0 8px 12px rgba(0,0,0,.35);transition:left .55s ease-in,bottom .55s ease-in,transform .55s ease-in;pointer-events:none;z-index:3}
+  .aim{position:absolute;width:46px;height:46px;margin:-23px;border:4px solid #ffd93d;border-radius:50%;display:none;pointer-events:none;z-index:3;box-shadow:0 0 0 3px rgba(23,54,93,.55)}
+  .aim::before{content:"";position:absolute;left:50%;top:-12px;bottom:-12px;width:4px;margin-left:-2px;background:#ffd93d;border-radius:2px}
+  .aim::after{content:"";position:absolute;top:50%;left:-12px;right:-12px;height:4px;margin-top:-2px;background:#ffd93d;border-radius:2px}
+  .ripple{position:absolute;width:30px;height:30px;margin:-15px;border:4px solid rgba(255,255,255,.9);border-radius:50%;pointer-events:none;animation:ripple .7s ease-out forwards;z-index:1}
+  @keyframes ripple{to{transform:scale(4.5);opacity:0}}
+  .ball{position:absolute;left:50%;bottom:7%;width:54px;height:54px;margin-left:-27px;margin-bottom:-27px;border-radius:50%;background:radial-gradient(circle at 50% 42%,#222 0 18%,transparent 19%),radial-gradient(circle at 22% 28%,#222 0 13%,transparent 14%),radial-gradient(circle at 78% 28%,#222 0 13%,transparent 14%),#fff;border:3px solid #d7e3ee;box-shadow:0 8px 12px rgba(0,0,0,.35);pointer-events:none;z-index:4}
+  .trail{position:absolute;width:22px;height:22px;margin:-11px;border-radius:50%;background:rgba(255,255,255,.75);pointer-events:none;z-index:3;animation:trail .45s ease-out forwards}
+  .trail.rocket{background:rgba(0,201,156,.85)}
+  @keyframes trail{to{transform:scale(.2);opacity:0}}
+  .call{position:absolute;left:50%;top:6%;transform:translateX(-50%);background:#ffd93d;color:#17365d;font-weight:900;font-size:clamp(20px,4.5vw,34px);padding:6px 20px;border-radius:999px;box-shadow:0 5px 0 #c79a00;z-index:6;white-space:nowrap;display:none;pointer-events:none}
+  .call.show{display:block;animation:pop .35s ease-out}
+  @keyframes pop{from{transform:translateX(-50%) scale(.6)}to{transform:translateX(-50%) scale(1)}}
   .power-wrap{max-width:560px;margin:0 auto}
-  .power-labels{display:flex;justify-content:space-between;font-size:14px;font-weight:800;color:#cfeaff;margin-bottom:5px}
-  .power{height:26px;border-radius:999px;overflow:hidden;background:linear-gradient(90deg,#3ddc84 0 55%,#ffd93d 55% 85%,#ff5964 85%);border:2px solid rgba(255,255,255,.5);position:relative}
-  .needle{position:absolute;top:-2px;bottom:-2px;width:6px;left:0;background:#fff;border-radius:4px;box-shadow:0 0 0 2px rgba(0,0,0,.35)}
+  .power-labels{position:relative;height:20px;font-size:13px;font-weight:900;color:#cfeaff;margin-bottom:5px}
+  .power-labels span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+  .power-labels .sweet{color:#00C99C}
+  .power{height:30px;border-radius:999px;overflow:hidden;background:linear-gradient(90deg,#ff9f1c 0 30%,#3ddc84 30% 60%,#00C99C 60% 78%,#ffd93d 78% 90%,#ff5964 90%);border:2px solid rgba(255,255,255,.5);position:relative}
+  .power .sweet-box{position:absolute;left:60%;width:18%;top:0;bottom:0;border-left:3px solid #fff;border-right:3px solid #fff;box-shadow:inset 0 0 12px rgba(255,255,255,.7)}
+  .needle{position:absolute;top:-2px;bottom:-2px;width:8px;left:0;background:#fff;border-radius:4px;box-shadow:0 0 0 2px rgba(0,0,0,.45)}
+  #pShoot{min-width:230px;font-size:26px;min-height:72px}
+  .end-stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0 0}
   .confetti{position:absolute;width:9px;height:14px;top:-16px;z-index:5;animation:fall 1.4s ease-in forwards}
   @keyframes fall{to{transform:translateY(430px) rotate(620deg);opacity:0}}
 
@@ -268,20 +296,22 @@
     <div class="scorebar"><span class="pill">Points <b id="pPoints">0</b></span><span class="pill">Goals <b id="pGoals">0 / 5</b></span><span class="pill">Kick <b id="pKick">1 of 5</b></span><span class="pill">Streak <b id="pStreak">0</b></span></div>
     <div class="scene" id="pScene">
       <div class="crowd"></div><div class="light left"></div><div class="light right"></div><div class="pitch-lines"></div>
-      <div class="goal" id="pGoal" role="button" tabindex="0" aria-label="Tap a spot in the goal to aim. Arrow keys aim too.">
-        <div class="corner tl"></div><div class="corner tr"></div>
-        <div class="goalie" id="pGoalie"><div class="head"></div><div class="arm l"></div><div class="arm r"></div><div class="body"></div><div class="legs"></div></div>
+      <div class="goal" id="pGoal" role="button" tabindex="0" aria-label="Drag or tap in the goal to aim. Arrow keys aim too. Space shoots.">
+        <div class="net" id="pNet"></div>
+        <div class="zone tl">3</div><div class="zone tr">3</div><div class="zone two bl">2</div><div class="zone two br">2</div>
+        <div class="goalie" id="pGoalie"><div class="gk" id="pGk"><div class="head"></div><div class="arm l"></div><div class="arm r"></div><div class="body"></div><div class="legs"></div></div></div>
         <div class="aim" id="pAim"></div>
       </div>
       <div class="ball" id="pBall"></div>
+      <div class="call" id="pCall" aria-hidden="true"></div>
     </div>
-    <div class="message" id="pMessage">Tap a spot in the goal to aim.</div>
-    <p class="hint">1. Tap goal to aim &nbsp; 2. Watch power &nbsp; 3. Hit SHOOT</p>
-    <div class="power-wrap"><div class="power-labels"><span>Weak</span><span>Power</span><span>Too much</span></div><div class="power"><div class="needle" id="pNeedle"></div></div></div>
+    <div class="message" id="pMessage" aria-live="polite">Drag or tap in the goal to aim.</div>
+    <div class="power-wrap"><div class="power-labels"><span style="left:15%">Weak</span><span style="left:45%">Good</span><span class="sweet" style="left:69%">ROCKET</span><span style="left:84%">Strong</span><span style="left:96%">Over</span></div><div class="power"><div class="sweet-box"></div><div class="needle" id="pNeedle"></div></div></div>
     <div class="controls"><button class="primary" id="pShoot" disabled>AIM FIRST</button><button class="secondary" id="pAgain">Play again</button></div>
-    <p class="rules">Top corner = 3 points. The goalie gets smarter every kick.</p>
+    <p class="rules">Top corner 3. Low corner 2. Anywhere else 1. Watch which way the goalie leans.</p>
     <div class="end-panel" id="end-penalty">
       <div class="big-stars"></div><div class="end-line"></div>
+      <div class="end-stats"><span class="pill">Goals <b id="pEndGoals">0</b></span><span class="pill">Points <b id="pEndPoints">0</b></span><span class="pill">Best streak <b id="pEndStreak">0</b></span></div>
       <div class="controls"><button class="primary" data-again="penalty">Play again</button><button class="secondary" data-home>Home</button></div>
     </div>
   </section>
@@ -442,7 +472,7 @@ function renderHome(){
 }
 
 /* ---------- Stars and best scores ---------- */
-var STAR_LINES={penalty:[9,5],race:[45,25],archer:[180,80]};
+var STAR_LINES={penalty:[10,6],race:[45,25],archer:[180,80]};
 function finishGame(game,score,line){
   var cuts=STAR_LINES[game];
   var stars=score>=cuts[0]?3:score>=cuts[1]?2:1;
@@ -460,77 +490,191 @@ function finishGame(game,score,line){
 }
 function hideEnd(game){$("end-"+game).classList.remove("show");}
 
-/* ---------- Penalty Kick (mechanics unchanged from v1) ---------- */
-var pGoal=$("pGoal"),pAimEl=$("pAim"),pBall=$("pBall"),pGoalie=$("pGoalie"),pShoot=$("pShoot"),
-    pMessage=$("pMessage"),pNeedle=$("pNeedle"),pScene=$("pScene");
-var aim=null,power=0,dir=1,raf=null,busy=false,points=0,goals=0,kick=1,streak=0;
+/* ---------- Penalty Kick v3 ---------- */
+/* Aim: drag or tap in the goal. Power: needle with a ROCKET sweet spot.
+   Goalie leans before each kick. Early on he dives where he leans. Later he fakes. */
+var pGoal=$("pGoal"),pAimEl=$("pAim"),pBall=$("pBall"),pGoalie=$("pGoalie"),pGk=$("pGk"),pShoot=$("pShoot"),
+    pMessage=$("pMessage"),pNeedle=$("pNeedle"),pScene=$("pScene"),pNet=$("pNet"),pCall=$("pCall");
+var reduceMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var aim=null,power=0,raf=null,busy=false,points=0,goals=0,kick=1,streak=0,bestStreak=0,dragging=false,
+    powerStart=0,lean="l",leanTimer=null,timers=[];
+var BALL_HOME={x:50,b:12};
+function later(fn,ms){var t=setTimeout(fn,ms);timers.push(t);return t;}
+function clearTimers(){timers.forEach(clearTimeout);timers=[];clearTimeout(leanTimer);}
 function pRender(){$("pPoints").textContent=points;$("pGoals").textContent=goals+" / 5";
   $("pKick").textContent=Math.min(kick,5)+" of 5";$("pStreak").textContent=streak;}
-function startPower(){cancelAnimationFrame(raf);power=0;dir=1;
-  (function step(){power+=dir*1.7;if(power>=100){power=100;dir=-1;}if(power<=0){power=0;dir=1;}
-    pNeedle.style.left="calc("+power+"% - 3px)";raf=requestAnimationFrame(step);})();}
-function confetti(){var colors=["#ffd93d","#3ddc84","#6ecbff","#ff5964","#fff"];
+
+/* Power: time based so it runs the same speed on every screen. Faster each kick. */
+function powerPeriod(){return 1700-(kick-1)*90;}
+function startPower(){if(raf)return;powerStart=performance.now();
+  (function step(now){var t=((now-powerStart)%powerPeriod())/powerPeriod();
+    power=t<.5?t*200:(1-t)*200;pNeedle.style.left="calc("+power+"% - 4px)";
+    raf=requestAnimationFrame(step);})(performance.now());}
+function stopPower(){cancelAnimationFrame(raf);raf=null;}
+function powerZone(p){return p<30?"weak":p<60?"good":p<78?"rocket":p<90?"strong":"over";}
+
+/* Goalie tells */
+function setLean(side){lean=side;pGk.className="gk lean-"+side+(reduceMotion?"":" bob");}
+function startTells(){clearTimeout(leanTimer);setLean(Math.random()<.5?"l":"r");
+  if(kick>=3){(function shuffle(){leanTimer=setTimeout(function(){
+      if(busy)return;setLean(lean==="l"?"r":"l");shuffle();},900+Math.random()*1300);})();}}
+function honestChance(){return [.9,.8,.65,.5,.4][kick-1];}
+function readChance(){return .08+(kick-1)*.08;}
+
+/* Aim */
+function setAim(x,y){if(busy||kick>5)return;
+  aim={x:Math.max(1,Math.min(99,x)),y:Math.max(2,Math.min(98,y))};
+  pAimEl.style.display="block";pAimEl.style.left=aim.x+"%";pAimEl.style.top=aim.y+"%";
+  pShoot.disabled=false;pShoot.textContent="SHOOT";startPower();}
+function aimFromPointer(e){var r=pGoal.getBoundingClientRect();
+  setAim((e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100);}
+pGoal.addEventListener("pointerdown",function(e){if(busy||kick>5)return;dragging=true;
+  try{pGoal.setPointerCapture(e.pointerId);}catch(err){}
+  aimFromPointer(e);beep(660,.06,"triangle");
+  if(kick<5)pMessage.textContent="Nice. Shoot when the needle is in ROCKET.";});
+pGoal.addEventListener("pointermove",function(e){if(dragging)aimFromPointer(e);});
+["pointerup","pointercancel"].forEach(function(t){pGoal.addEventListener(t,function(){dragging=false;});});
+pGoal.addEventListener("keydown",function(e){
+  var step=6,cur=aim?{x:aim.x,y:aim.y}:{x:50,y:40},used=true;
+  if(e.key==="ArrowLeft")cur.x-=step;else if(e.key==="ArrowRight")cur.x+=step;
+  else if(e.key==="ArrowUp")cur.y-=step;else if(e.key==="ArrowDown")cur.y+=step;
+  else if(e.key===" "||e.key==="Enter"){e.preventDefault();pShoot.click();return;}
+  else used=false;
+  if(used){e.preventDefault();setAim(cur.x,cur.y);beep(660,.05,"triangle");}
+});
+
+/* Sound: crowd noise, louder on the last kick */
+function crowd(vol,dur){if(!soundOn)return;try{
+  var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  beep.ctx=beep.ctx||new AC();var c=beep.ctx;if(c.state==="suspended")c.resume();
+  var n=Math.floor(c.sampleRate*dur),buf=c.createBuffer(1,n,c.sampleRate),d=buf.getChannelData(0);
+  for(var i=0;i<n;i++)d[i]=Math.random()*2-1;
+  var src=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
+  src.buffer=buf;f.type="bandpass";f.frequency.value=900;f.Q.value=.6;
+  g.gain.setValueAtTime(.0001,c.currentTime);g.gain.exponentialRampToValueAtTime(vol,c.currentTime+.12);
+  g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+dur);
+  src.connect(f);f.connect(g);g.connect(c.destination);src.start();
+}catch(e){}}
+
+/* Positions: goal percent to scene percent */
+function toScene(gx,gy){var sr=pScene.getBoundingClientRect(),gr=pGoal.getBoundingClientRect();
+  return{x:(gr.left-sr.left+gr.width*gx/100)/sr.width*100,b:(sr.bottom-(gr.top+gr.height*gy/100))/sr.height*100};}
+function placeBall(p,s){pBall.style.left=p.x+"%";pBall.style.bottom=p.b+"%";pBall.style.transform="scale("+s+")";}
+function dropTrail(p,rocket){var t=document.createElement("div");t.className="trail"+(rocket?" rocket":"");
+  t.style.left=p.x+"%";t.style.bottom=p.b+"%";pScene.appendChild(t);setTimeout(function(){t.remove();},500);}
+function fly(from,to,s0,s1,dur,arc,rocket,done){
+  if(reduceMotion){placeBall(to,s1);done();return;}
+  var t0=performance.now(),last=0;
+  (function step(now){var t=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-t,2);
+    var p={x:from.x+(to.x-from.x)*e,b:from.b+(to.b-from.b)*e+Math.sin(Math.PI*t)*arc};
+    placeBall(p,s0+(s1-s0)*e);
+    if(now-last>28){dropTrail(p,rocket);last=now;}
+    if(t<1)requestAnimationFrame(step);else done();})(t0);}
+function callout(text){pCall.textContent=text;pCall.classList.remove("show");void pCall.offsetWidth;pCall.classList.add("show");}
+function ripple(gx,gy){if(reduceMotion)return;var r=document.createElement("div");r.className="ripple";
+  r.style.left=gx+"%";r.style.top=gy+"%";pGoal.appendChild(r);setTimeout(function(){r.remove();},800);
+  pNet.classList.remove("shake");void pNet.offsetWidth;pNet.classList.add("shake");}
+function confetti(){if(reduceMotion)return;var colors=["#ffd93d","#3ddc84","#6ecbff","#ff5964","#fff"];
   for(var i=0;i<60;i++){var c=document.createElement("div");c.className="confetti";
     c.style.left=Math.random()*100+"%";c.style.background=colors[i%colors.length];
     c.style.animationDelay=(Math.random()*.3)+"s";pScene.appendChild(c);
     (function(el){setTimeout(function(){el.remove();},2000);})(c);}}
-function pResetPositions(){
-  pBall.style.transition="none";pBall.style.left="50%";pBall.style.bottom="7%";pBall.style.transform="rotate(0deg) scale(1)";
-  pGoalie.style.left="50%";pGoalie.style.bottom="2%";pGoalie.style.transform="translateX(-50%) rotate(0deg)";
-  void pBall.offsetWidth;pBall.style.transition="";}
-function setAim(x,y){if(busy||kick>5)return;
-  aim={x:Math.max(2,Math.min(98,x)),y:Math.max(3,Math.min(97,y))};
-  pAimEl.style.display="block";pAimEl.style.left=aim.x+"%";pAimEl.style.top=aim.y+"%";
-  pShoot.disabled=false;pShoot.textContent="SHOOT";pMessage.textContent="Good aim. Watch the power, then shoot.";}
-function aimAt(x,y){var r=pGoal.getBoundingClientRect();
-  setAim((x-r.left)/r.width*100,(y-r.top)/r.height*100);beep(660,.08,"triangle");startPower();}
-pGoal.addEventListener("pointerdown",function(e){aimAt(e.clientX,e.clientY);});
-pGoal.addEventListener("keydown",function(e){
-  var step=7,cur=aim||{x:50,y:40},used=true;
-  if(e.key==="ArrowLeft")cur.x-=step;else if(e.key==="ArrowRight")cur.x+=step;
-  else if(e.key==="ArrowUp")cur.y-=step;else if(e.key==="ArrowDown")cur.y+=step;
-  else used=false;
-  if(used){e.preventDefault();setAim(cur.x,cur.y);beep(660,.06,"triangle");startPower();}
-});
+function pResetPositions(){placeBall(BALL_HOME,1);
+  pGoalie.style.left="50%";pGoalie.style.bottom="2%";pGoalie.style.transform="translateX(-50%) rotate(0deg)";}
+
+/* Decide what happens. Pure function so it is easy to test. */
+function decideKick(a,p,k,leanSide,rnd){
+  rnd=rnd||Math.random;
+  var zone=powerZone(p),side=a.x<40?"l":a.x>60?"r":"c";
+  var top=(a.x<18||a.x>82)&&a.y<32,low=(a.x<18||a.x>82)&&a.y>68;
+  var worth=top?3:low?2:1;
+  /* Over the bar */
+  if(zone==="over"&&(a.y<50||rnd()<.5))return{result:"over",zone:zone};
+  if(zone==="strong"&&a.y<20&&rnd()<.35)return{result:"over",zone:zone};
+  /* Post and crossbar */
+  var edge=Math.min(a.x,100-a.x,a.y);
+  if(zone!=="weak"&&((edge<3&&rnd()<.6)||(edge<6&&rnd()<.2)))return{result:"post",zone:zone};
+  /* Goalie dive */
+  var reads=rnd()<[.08,.16,.24,.32,.4][k-1];
+  var honest=rnd()<[.9,.8,.65,.5,.4][k-1];
+  var dive,gx,gy;
+  if(reads){dive=side;gx=a.x+(rnd()*20-10);gy=a.y+(rnd()*30-15);}
+  else{dive=honest?leanSide:(leanSide==="l"?"r":"l");gx=dive==="l"?27:73;gy=50;}
+  if(dive==="c"){gx=50;gy=Math.max(40,Math.min(80,a.y));}
+  gx=Math.max(8,Math.min(92,gx));gy=Math.max(10,Math.min(85,gy));
+  var reach=zone==="rocket"?16:zone==="strong"?20:zone==="weak"?40:24;
+  var dist=Math.hypot(gx-a.x,(gy-a.y)/2.15);
+  var saved=dist<reach;
+  if(side==="c"&&dive!=="c"&&!reads)saved=false;
+  /* Too weak is an easy save: he walks over and picks it up */
+  if(zone==="weak"){saved=true;dive=side;gx=Math.max(8,Math.min(92,a.x));gy=Math.max(10,Math.min(85,a.y));dist=0;}
+  return{result:saved?"saved":"goal",zone:zone,worth:worth,top:top,low:low,dive:dive,gx:gx,gy:gy,
+    close:saved?dist>reach*.75:dist<reach*1.15,reads:reads};
+}
+
 pShoot.addEventListener("click",function(){if(!aim||busy||kick>5)return;
-  busy=true;cancelAnimationFrame(raf);pShoot.disabled=true;pShoot.textContent="...";
-  var topCorner=(aim.x<19||aim.x>81)&&aim.y<32,sweet=power>=45&&power<=86,
-      tooMuch=power>93,weak=power<24,smart=.18+(kick-1)*.11;
-  var reads=Math.random()<smart+(weak?.28:0)-(topCorner&&sweet?.22:0),gx,gy;
-  if(reads){gx=aim.x+(Math.random()*14-7);gy=100-aim.y;}
-  else{gx=aim.x<50?72+Math.random()*16:12+Math.random()*16;gy=18+Math.random()*38;}
-  gx=Math.max(10,Math.min(90,gx));gy=Math.max(6,Math.min(62,gy));
-  pGoalie.style.left=gx+"%";pGoalie.style.bottom=gy+"%";
-  pGoalie.style.transform="translateX(-50%) rotate("+(gx<50?-58:58)+"deg)";
-  var sr=pScene.getBoundingClientRect(),gr=pGoal.getBoundingClientRect();
-  var tx=(gr.left-sr.left+gr.width*aim.x/100)/sr.width*100;
-  var tb=(sr.bottom-(gr.top+gr.height*aim.y/100))/sr.height*100;
-  if(tooMuch){tb+=16;tx+=(aim.x<50?-7:7);}
-  pBall.style.left=tx+"%";pBall.style.bottom=Math.max(4,tb-4)+"%";pBall.style.transform="rotate(540deg) scale(.55)";
-  beep(180,.16,"square");
-  var dist=Math.hypot(gx-aim.x,(100-gy)-aim.y),saved=!tooMuch&&dist<24&&!(topCorner&&sweet&&dist>13);
-  setTimeout(function(){
-    if(tooMuch){streak=0;pMessage.textContent="Too much power. It flew over.";beep(220,.25,"sawtooth");}
-    else if(saved){streak=0;pMessage.textContent=weak?"Too weak. The goalie grabbed it.":"Saved. The goalie read that one.";beep(240,.25,"sawtooth");}
-    else{goals++;streak++;points+=topCorner?3:1;
-      pMessage.textContent=topCorner?"TOP CORNER. 3 points.":"GOAL. Nice shot.";
-      beep(784,.18,"triangle");confetti();if(navigator.vibrate)navigator.vibrate([60,40,90]);}
+  busy=true;stopPower();clearTimeout(leanTimer);pShoot.disabled=true;pShoot.textContent="...";
+  pGk.className="gk lean-"+lean;
+  var out=decideKick(aim,power,kick,lean),a=aim;
+  var from={x:BALL_HOME.x,b:BALL_HOME.b},target=toScene(a.x,a.y),rocket=out.zone==="rocket";
+  var dur=rocket?380:out.zone==="weak"?950:out.zone==="over"?560:620;
+  beep(rocket?140:180,.16,"square");
+  /* Goalie moves as the ball is struck */
+  var gx=out.gx!==undefined?out.gx:(lean==="l"?27:73),gy=out.gy!==undefined?out.gy:50,dive=out.dive||lean;
+  pGk.className="gk";
+  pGoalie.style.left=gx+"%";pGoalie.style.bottom=Math.max(0,Math.min(48,(100-gy)-30))+"%";
+  pGoalie.style.transform="translateX(-50%) rotate("+(dive==="c"?0:dive==="l"?-60:60)+"deg)";
+  function after(){
+    var msg,call=null,last=kick===5;
+    if(out.result==="over"){streak=0;msg="Over the bar! Too much power.";call="Over the bar!";beep(220,.25,"sawtooth");crowd(.05,.8);}
+    else if(out.result==="post"){streak=0;msg="Off the post! Aim a little inside the frame.";call="Off the post!";beep(330,.08,"square");beep(250,.3,"sawtooth");crowd(.06,.9);}
+    else if(out.result==="saved"){streak=0;
+      if(out.zone==="weak"){msg="Too soft. Easy save. Push the needle higher.";call="Saved!";}
+      else if(out.close){msg="So close! Fingertip save.";call="So close!";}
+      else if(out.reads){msg="He read that one. Try the other side.";call="Saved!";}
+      else{msg="Saved. Watch his lean before you shoot.";call="Saved!";}
+      beep(240,.25,"sawtooth");crowd(.05,.7);}
+    else{goals++;streak++;bestStreak=Math.max(bestStreak,streak);points+=out.worth;
+      if(out.top){msg="Top bins! 3 points.";call="Top bins!";confetti();}
+      else if(out.low){msg="Low corner! 2 points.";call="Low corner!";}
+      else{msg=out.close?"Just past his glove! 1 point.":"Goal! 1 point.";call="GOAL!";}
+      if(rocket&&!out.top)msg="Rocket! "+msg;
+      ripple(a.x,a.y);beep(784,.18,"triangle");crowd(last?.22:.12,1.4);
+      if(navigator.vibrate)navigator.vibrate([60,40,90]);}
+    pMessage.textContent=msg;if(call)callout(call);
     kick++;pRender();
-    setTimeout(function(){busy=false;aim=null;pAimEl.style.display="none";pResetPositions();
-      if(kick>5){pShoot.disabled=true;pShoot.textContent="GAME OVER";
-        pMessage.textContent="Final score: "+points+" points, "+goals+" goals.";
-        if(goals>=4)confetti();
-        finishGame("penalty",points,"You scored "+points+" points with "+goals+" goals!");}
-      else{pShoot.disabled=true;pShoot.textContent="AIM FIRST";
-        pMessage.textContent="Kick "+kick+". Tap a spot in the goal to aim.";}
-    },1050);
-  },600);});
-function pReset(){points=0;goals=0;kick=1;streak=0;aim=null;busy=false;
-  cancelAnimationFrame(raf);pNeedle.style.left="0";pAimEl.style.display="none";pResetPositions();pRender();
-  hideEnd("penalty");
-  pShoot.disabled=true;pShoot.textContent="AIM FIRST";pMessage.textContent="New game. Tap a spot in the goal to aim.";}
+    later(nextKick,1500);
+  }
+  if(out.result==="goal")fly(from,target,1,.55,dur,8,rocket,after);
+  else if(out.result==="over"){var over={x:target.x+(a.x<50?-6:6),b:Math.min(99,toScene(a.x,0).b+18)};fly(from,over,1,.45,dur,6,rocket,after);}
+  else if(out.result==="post"){var px=a.x<6?0:a.x>94?100:a.x,py=a.y<8?0:a.y,post=toScene(px,py);
+    fly(from,post,1,.55,dur,8,rocket,function(){beep(520,.05,"square");
+      var away={x:post.x+(px===0?-10:px===100?10:(Math.random()<.5?-12:12)),b:Math.max(10,post.b-22)};
+      fly(post,away,.55,.6,320,4,false,after);});}
+  else{var hands=toScene(out.gx,out.gy);fly(from,hands,1,.6,dur,6,rocket,function(){
+      fly(hands,{x:hands.x,b:Math.max(10,hands.b-12)},.6,.6,240,0,false,after);});}
+});
+
+function nextKick(){busy=false;aim=null;pAimEl.style.display="none";pResetPositions();pCall.classList.remove("show");
+  if(kick>5){pShoot.disabled=true;pShoot.textContent="GAME OVER";pScene.classList.remove("pressure");
+    pGk.className="gk";
+    pMessage.textContent="Final score: "+points+" points, "+goals+" goals.";
+    $("pEndGoals").textContent=goals+" / 5";$("pEndPoints").textContent=points;$("pEndStreak").textContent=bestStreak;
+    if(goals>=3)confetti();
+    finishGame("penalty",points,goals>=3?"You won the shootout!":"Good try. Read the goalie and go again!");
+    return;}
+  pShoot.disabled=true;pShoot.textContent="AIM FIRST";
+  if(kick===5){pScene.classList.add("pressure");pMessage.textContent="Last kick. Make it count.";callout("Last kick!");crowd(.18,1.6);}
+  else pMessage.textContent="Kick "+kick+". Watch the goalie, then aim.";
+  startTells();}
+function pReset(){clearTimers();stopPower();points=0;goals=0;kick=1;streak=0;bestStreak=0;aim=null;busy=false;dragging=false;
+  pNeedle.style.left="0";pAimEl.style.display="none";pScene.classList.remove("pressure");pCall.classList.remove("show");
+  pResetPositions();pRender();hideEnd("penalty");
+  pShoot.disabled=true;pShoot.textContent="AIM FIRST";pMessage.textContent="Drag or tap in the goal to aim. Watch the goalie lean.";
+  startTells();}
 $("pAgain").addEventListener("click",pReset);
-pRender();
+if(/[?&]qa=1/.test(location.search))window.__pk={decideKick:decideKick,state:function(){return{kick:kick,points:points,goals:goals,streak:streak,bestStreak:bestStreak,lean:lean,busy:busy};},setPower:function(v){stopPower();power=v;pNeedle.style.left="calc("+v+"% - 4px)";},setLean:setLean};
+pReset();
 
 /* ---------- Reaction Race (mechanics unchanged from v1) ---------- */
 var rStart=$("rStart"),rMessage=$("rMessage"),runners=document.querySelectorAll("[data-runner]");
