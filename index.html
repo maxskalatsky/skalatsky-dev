@@ -11,6 +11,7 @@
 <link rel="preload" as="image" href="assets/bg-stadium.webp">
 <link rel="preload" as="image" href="assets/bg-track.webp">
 <link rel="preload" as="image" href="assets/bg-hills.webp">
+<link rel="preload" as="image" href="assets/archer.webp">
 <link rel="preload" as="image" href="assets/goalie-ready.webp">
 <link rel="preload" as="image" href="assets/goalie-dive-left.webp">
 <link rel="preload" as="image" href="assets/goalie-dive-right.webp">
@@ -762,6 +763,9 @@ var aScore=0,aArrows=5,aWind=0,targetY=210,arrow=null,aBusy=false;
 var hillsImg=new Image(),hillsReady=false;
 hillsImg.onload=function(){hillsReady=true;drawArcher();};
 hillsImg.src="assets/bg-hills.webp";
+var archerImg=new Image(),archerReady=false;
+archerImg.onload=function(){archerReady=true;drawArcher();};
+archerImg.src="assets/archer.webp";
 function newWind(){aWind=Math.round(Math.random()*10-5);
   $("aWind").textContent=aWind===0?"calm":(aWind>0?"\u2192 "+aWind:"\u2190 "+Math.abs(aWind));}
 function aRender(){$("aScore").textContent=aScore;$("aArrows").textContent=aArrows;}
@@ -777,7 +781,8 @@ function drawArcher(){
   [[66,"#ffffff"],[52,"#222"],[38,"#3a86ff"],[25,"#ff5964"],[12,"#ffd93d"]].forEach(function(r){
     ctx.fillStyle=r[1];ctx.beginPath();ctx.arc(748,targetY,r[0],0,7);ctx.fill();
     ctx.strokeStyle="rgba(0,0,0,.25)";ctx.lineWidth=2;ctx.stroke();});
-  ctx.strokeStyle="#17365d";ctx.lineWidth=9;ctx.lineCap="round";
+  if(archerReady){ctx.drawImage(archerImg,130,45,585,710,14,157,188,228);}
+  else{ctx.strokeStyle="#17365d";ctx.lineWidth=9;ctx.lineCap="round";
   ctx.beginPath();ctx.moveTo(82,382);ctx.lineTo(92,322);ctx.moveTo(104,382);ctx.lineTo(94,322);ctx.stroke();
   ctx.beginPath();ctx.moveTo(93,322);ctx.lineTo(96,262);ctx.stroke();
   ctx.fillStyle="#f2c29b";ctx.beginPath();ctx.arc(98,238,20,0,7);ctx.fill();
@@ -785,7 +790,7 @@ function drawArcher(){
   ctx.strokeStyle="#7a4a12";ctx.lineWidth=7;ctx.beginPath();ctx.arc(132,300,58,-1.15,1.15);ctx.stroke();
   ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();
   ctx.moveTo(132+Math.cos(-1.15)*58,300+Math.sin(-1.15)*58);
-  ctx.lineTo(132+Math.cos(1.15)*58,300+Math.sin(1.15)*58);ctx.stroke();
+  ctx.lineTo(132+Math.cos(1.15)*58,300+Math.sin(1.15)*58);ctx.stroke();}
   if(!arrow&&aArrows>0){var s=arrowStart(),v=velocity(),x=s.x,y=s.y,vx=v.x,vy=v.y;
     ctx.fillStyle="#17365d";
     for(var i=0;i<26;i++){x+=vx;y+=vy;vy+=.22;vx+=aWind*.006;
