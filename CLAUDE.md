@@ -1,0 +1,35 @@
+# Play Games (skalatsky.dev)
+
+Three original games for 8-10 year olds: Penalty Kick, Reaction Race, Archer Duel.
+Live at https://skalatsky.dev/ via GitHub Pages from this repo, main branch, root.
+Pushing to main deploys live. Prefer a branch and pull request unless Max says ship direct.
+
+## Hard rules
+- One self-contained index.html. No external requests, fonts, scripts, or trackers.
+- No personal details in the site or repo: no child name, photo, team, school, or location.
+- Login is a profile picker only: avatar plus optional nickname, guest play allowed.
+  No email, no password, no PIN, no accounts. Profiles, stars, and best scores
+  stay in localStorage on the player device. Nothing is sent anywhere.
+- Original games only. Do not copy branded games or help evade school filters.
+- No em dashes in copy or comments. Plain words a kid can read.
+
+## Design for 8-10 year olds
+- Home is three huge game tiles. The whole tile is the button.
+- Tap targets 56px and up. No hover-only controls. No menus to hunt through.
+- One short line per game. Big back-to-home button in every game.
+- End of game: stars (1 to 3), Play again, Home. Stars show on the tile.
+- Phone first: all tiles fit one 390x844 screen. Desktop: three across.
+- Bold arcade on deep navy (#0d2d6b), blue #0069AA, teal #00C99C, bright tile accents.
+  Cool beats cute. Respect prefers-reduced-motion.
+
+## Before any push
+- Screenshot QA at 390x844 and 1280x800: login, home, each changed game.
+  Inspect the screenshots for overlap, cropping, and tile fit.
+- Click the full path: create player, PLAY, open game, back home, finish game,
+  stars saved, reload, tap player tile, guest path.
+- Nickname must render as plain text, never HTML.
+- Report what was tested and label anything untested plainly.
+
+## Working loop
+Sarah holds context and QA, Claude builds, Max is the merge point.
+Keep changes small, one game at a time unless Max asks otherwise.
