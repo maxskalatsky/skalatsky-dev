@@ -60,24 +60,34 @@
     border:2px solid rgba(255,255,255,.4);padding:10px 20px;font-size:17px}
   .tiles{display:grid;grid-template-columns:1fr;gap:16px}
   @media(min-width:820px){.tiles{grid-template-columns:repeat(3,1fr)}}
-  .tile{text-align:left;border-radius:28px;padding:0;overflow:hidden;min-height:190px;width:100%;
-    border:3px solid rgba(255,255,255,.3);box-shadow:0 16px 34px rgba(0,0,0,.35);display:flex;flex-direction:column}
+  .tile{position:relative;text-align:left;border-radius:28px;padding:0;overflow:hidden;width:100%;
+    aspect-ratio:1.4;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate;
+    --glow:#6ecbff;border:2px solid var(--glow);
+    box-shadow:0 0 0 1px rgba(255,255,255,.12),0 0 18px -2px var(--glow),0 16px 34px rgba(0,0,0,.4)}
   .tile:active{transform:scale(.985)}
-  .tile .art{display:block;width:100%;height:150px;flex:none}
-  .tile .art svg{width:100%;height:100%;display:block}
-  .tile .body{padding:14px 18px 18px;display:flex;flex-direction:column;gap:4px;flex:1}
+  .tile:focus-visible{outline:4px solid #ffd93d;outline-offset:3px}
+  /* Artwork is the full tile. Gradient keeps the words readable. */
+  .tile .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;display:block}
+  .tile::before{content:"";position:absolute;inset:0;z-index:-1;
+    background:linear-gradient(180deg,rgba(7,27,58,0) 34%,rgba(7,27,58,.72) 62%,rgba(7,27,58,.94) 100%)}
+  .tile.archer::before{background:linear-gradient(180deg,rgba(7,27,58,0) 22%,rgba(7,27,58,.55) 44%,rgba(7,27,58,.9) 64%,rgba(7,27,58,.97) 100%)}
+  .tile.penalty .bg{object-position:20% 30%}
+  .tile.race .bg{object-position:50% 0%}
+  .tile.archer .bg{object-position:85% 45%}
+  @media(min-width:561px) and (max-width:819px){.tile{aspect-ratio:2.2}}
+  .tile .body{padding:14px 18px 16px;display:flex;flex-direction:column;gap:4px;text-shadow:0 2px 6px rgba(0,0,0,.65)}
   .tile .name{font-size:27px;line-height:1.1}
   .tile .line{color:rgba(255,255,255,.92);font-weight:700;font-size:17px}
   .tile .meta{display:flex;align-items:center;gap:10px;margin-top:10px}
-  .tile .best{background:rgba(0,0,0,.28);border-radius:999px;padding:7px 14px;font-size:15px}
+  .tile .best{background:rgba(7,27,58,.7);text-shadow:none;border-radius:999px;padding:7px 14px;font-size:15px}
   .tile .best b{color:#ffd93d}
   .tile .stars{color:#ffd93d;font-size:20px;letter-spacing:2px}
   .tile .stars .off{color:rgba(255,255,255,.35)}
   .tile .go{margin-left:auto;background:#ffd93d;color:#17365d;border-radius:999px;
-    padding:12px 22px;font-size:19px;box-shadow:0 5px 0 #c79a00;white-space:nowrap}
-  .tile.penalty{background:linear-gradient(160deg,#0b6b35,#0d2d6b)}
-  .tile.race{background:linear-gradient(160deg,#8b1e3f,#0d2d6b)}
-  .tile.archer{background:linear-gradient(160deg,#7a4a12,#0d2d6b)}
+    padding:12px 22px;font-size:19px;box-shadow:0 5px 0 #c79a00;white-space:nowrap;text-shadow:none}
+  .tile.penalty{--glow:#3ddc84;background:#0b2d63}
+  .tile.race{--glow:#ff7a59;background:#3a1a2a}
+  .tile.archer{--glow:#6ecbff;background:#1d5a8a}
 
   /* Games shared */
   .game{display:none}.game.active{display:block}
@@ -188,8 +198,8 @@
     .star-total{margin-left:0;padding:8px 14px;font-size:19px}
     .head-btn{padding:8px 16px;font-size:16px}
     .tiles{gap:12px}
-    .tile{min-height:0}
-    .tile .art{height:92px}
+    .tile{aspect-ratio:auto;min-height:200px}
+    #homeScreen .fineprint{margin-top:8px}
     .tile .body{padding:10px 16px 12px}
     .tile .name{font-size:24px}
     .tile .line{font-size:15px}
@@ -232,15 +242,7 @@
     </div>
     <div class="tiles">
       <button class="tile penalty" data-open="penalty">
-        <span class="art" aria-hidden="true"><svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice">
-          <rect width="400" height="82" fill="#0b2d63"/><rect y="82" width="400" height="68" fill="#1d9e4b"/>
-          <g fill="#ffd93d"><circle cx="40" cy="24" r="3"/><circle cx="90" cy="40" r="3"/><circle cx="150" cy="20" r="3"/><circle cx="250" cy="22" r="3"/><circle cx="320" cy="42" r="3"/><circle cx="365" cy="24" r="3"/></g>
-          <g fill="#6ecbff"><circle cx="65" cy="52" r="3"/><circle cx="200" cy="44" r="3"/><circle cx="290" cy="58" r="3"/></g>
-          <rect x="118" y="30" width="164" height="76" fill="rgba(190,230,255,.18)" stroke="#fff" stroke-width="7"/>
-          <path d="M150 30v76M182 30v76M218 30v76M250 30v76M118 56h164M118 82h164" stroke="rgba(255,255,255,.5)" stroke-width="2"/>
-          <circle cx="200" cy="126" r="17" fill="#fff" stroke="#d7e3ee" stroke-width="3"/>
-          <circle cx="200" cy="122" r="6" fill="#222"/><circle cx="189" cy="132" r="4" fill="#222"/><circle cx="211" cy="132" r="4" fill="#222"/>
-        </svg></span>
+        <img class="bg" src="assets/tile-penalty.webp" width="1200" height="800" alt="" decoding="async">
         <span class="body">
           <span class="name">Penalty Kick</span>
           <span class="line">5 kicks. Beat the goalie.</span>
@@ -248,19 +250,7 @@
         </span>
       </button>
       <button class="tile race" data-open="race">
-        <span class="art" aria-hidden="true"><svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice">
-          <rect width="400" height="150" fill="#8b3a2a"/>
-          <rect width="400" height="34" fill="#123f7d"/>
-          <rect x="150" y="6" width="100" height="24" rx="12" fill="#111827"/>
-          <circle cx="172" cy="18" r="8" fill="#ff3b30"/><circle cx="200" cy="18" r="8" fill="#ff3b30"/><circle cx="228" cy="18" r="8" fill="#2ee66b"/>
-          <path d="M0 62h400M0 92h400M0 122h400" stroke="rgba(255,255,255,.8)" stroke-width="3" stroke-dasharray="14 10"/>
-          <g><rect x="338" y="34" width="22" height="116" fill="#fff"/>
-          <path d="M338 34h11v14h-11zM349 48h11v15h-11zM338 63h11v14h-11zM349 77h11v15h-11zM338 92h11v15h-11zM349 107h11v14h-11zM338 121h11v15h-11zM349 136h11v14h-11z" fill="#111"/></g>
-          <circle cx="70" cy="47" r="13" fill="#ff5964" stroke="#fff" stroke-width="3"/>
-          <circle cx="120" cy="77" r="13" fill="#ffd93d" stroke="#fff" stroke-width="3"/>
-          <circle cx="55" cy="107" r="13" fill="#2ee66b" stroke="#fff" stroke-width="3"/>
-          <circle cx="95" cy="136" r="13" fill="#9b5de5" stroke="#fff" stroke-width="3"/>
-        </svg></span>
+        <img class="bg" src="assets/tile-race.webp" width="1200" height="800" alt="" decoding="async" loading="lazy">
         <span class="body">
           <span class="name">Reaction Race</span>
           <span class="line">Tap fast when it turns green.</span>
@@ -268,19 +258,7 @@
         </span>
       </button>
       <button class="tile archer" data-open="archer">
-        <span class="art" aria-hidden="true"><svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice">
-          <rect width="400" height="150" fill="#7ec8f7"/>
-          <circle cx="352" cy="30" r="19" fill="#fff59d"/>
-          <ellipse cx="70" cy="34" rx="42" ry="15" fill="rgba(255,255,255,.92)"/>
-          <path d="M0 118 Q110 74 220 108 T400 100 V150 H0 Z" fill="#1d7a38"/>
-          <path d="M0 132 Q140 100 400 126 V150 H0 Z" fill="#35a852"/>
-          <path d="M318 96 L300 140 M318 96 L338 140" stroke="#6b4423" stroke-width="7" stroke-linecap="round"/>
-          <circle cx="318" cy="72" r="42" fill="#fff"/><circle cx="318" cy="72" r="32" fill="#222"/>
-          <circle cx="318" cy="72" r="23" fill="#3a86ff"/><circle cx="318" cy="72" r="14" fill="#ff5964"/>
-          <circle cx="318" cy="72" r="6" fill="#ffd93d"/>
-          <path d="M52 128 Q150 52 300 66" fill="none" stroke="#17365d" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round"/>
-          <path d="M60 92 A52 52 0 0 1 60 140" fill="none" stroke="#7a4a12" stroke-width="7" stroke-linecap="round"/>
-        </svg></span>
+        <img class="bg" src="assets/tile-archer.webp" width="1200" height="800" alt="" decoding="async" loading="lazy">
         <span class="body">
           <span class="name">Archer Duel</span>
           <span class="line">Hit the bullseye.</span>
