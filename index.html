@@ -202,6 +202,30 @@
   .finish{position:absolute;top:42px;bottom:10px;right:7%;width:26px;background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0 0/18px 18px;border-left:3px solid #fff;border-right:3px solid #fff;opacity:.95}
   .finish-label{position:absolute;top:44px;right:calc(7% - 8px);transform:rotate(90deg);transform-origin:left top;font-size:12px;font-weight:900;letter-spacing:.18em;z-index:4}
 
+  /* Race v3: tap zone, history, photo finish */
+  .tapzone{position:fixed;left:0;right:0;bottom:0;top:58vh;z-index:50;display:none;place-items:center;text-align:center;
+    background:rgba(7,27,58,.82);border-top:5px dashed #ff3b30;color:#fff;font-size:clamp(28px,7vw,46px);font-weight:900;
+    touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;padding:12px}
+  .tapzone.show{display:grid}
+  .tapzone.go{background:rgba(20,120,60,.9);border-top-color:#2ee66b}
+  .tapzone small{display:block;font-size:clamp(15px,3.6vw,19px);font-weight:800;color:#cfeaff;margin-top:6px}
+  .history{display:flex;gap:10px;justify-content:center;align-items:flex-end;margin:0 0 12px;flex-wrap:wrap}
+  .hdot{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:900;color:#cfeaff;min-width:46px}
+  .hdot i{width:26px;height:26px;border-radius:50%;border:3px solid rgba(255,255,255,.45);background:rgba(255,255,255,.08);display:grid;place-items:center;font-style:normal;font-size:14px;color:#17365d}
+  .hdot.lightning i{background:#ffd93d;border-color:#fff}.hdot.super i{background:#00C99C;border-color:#fff}
+  .hdot.fast i{background:#6ecbff;border-color:#fff}.hdot.practice i{background:#9ca3af;border-color:#fff}
+  .hdot.false i{background:#ff5964;border-color:#fff;color:#fff}
+  .hdot.now i{border-color:#ffd93d;box-shadow:0 0 0 3px rgba(255,217,61,.4)}
+  .photo{position:absolute;left:0;right:0;top:56px;z-index:8;display:none;place-items:center;text-align:center;pointer-events:none}
+  .photo.show{display:grid}
+  .track.flash::after{content:"";position:absolute;inset:0;z-index:7;pointer-events:none;background:#fff;animation:flash .45s ease-out forwards}
+  .photo b{display:block;background:#ffd93d;color:#17365d;border-radius:999px;padding:8px 22px;font-size:clamp(22px,5vw,34px);box-shadow:0 5px 0 #c79a00}
+  .photo span{display:inline-block;margin-top:8px;background:rgba(7,27,58,.85);border-radius:999px;padding:6px 16px;font-weight:900;font-size:17px}
+  @keyframes flash{from{opacity:.9}to{opacity:0}}
+  .rate{display:inline-block;border-radius:999px;padding:2px 12px;margin-right:6px;color:#17365d}
+  .rate.lightning{background:#ffd93d}.rate.super{background:#00C99C}.rate.fast{background:#6ecbff}.rate.practice{background:#d1d5db}
+  .target{color:#ffd93d}
+
   /* Archer */
   canvas{display:block;width:100%;height:auto;border-radius:22px;border:3px solid rgba(255,255,255,.25);box-shadow:0 18px 40px rgba(0,0,0,.35);background:#0d2d6b}
   .sliders{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:680px;margin:16px auto 0}
@@ -317,7 +341,9 @@
   <section id="race" class="game" aria-label="Reaction Race">
     <div class="topbar"><button class="back" data-home>&#8592; Home</button><h2>Reaction Race</h2></div>
     <div class="scorebar"><span class="pill">Points <b id="rPoints">0</b></span><span class="pill">Round <b id="rRound">1 of 5</b></span><span class="pill">Best <b id="rBest">--</b></span><span class="pill">Average <b id="rAvg">--</b></span></div>
+    <div class="history" id="rHistory" aria-label="Your 5 rounds"></div>
     <div class="track" id="rTrack">
+      <div class="photo" id="rPhoto" aria-live="polite"></div>
       <div class="lights"><span class="lamp red" id="lamp1"></span><span class="lamp red" id="lamp2"></span><span class="lamp green" id="lamp3"></span></div>
       <div class="finish"></div><div class="finish-label">FINISH</div>
       <div class="lane"><span class="lane-name">Red</span><div class="runner" data-runner="0" style="background:#ff5964"><span class="fallback">&#9654;</span><img class="sprite" src="assets/racer-red.webp" alt="" draggable="false"></div></div>
@@ -325,13 +351,15 @@
       <div class="lane"><span class="lane-name">Green</span><div class="runner" data-runner="2" style="background:#2ee66b"><span class="fallback">&#9654;</span><img class="sprite" src="assets/racer-green.webp" alt="" draggable="false"></div></div>
       <div class="lane"><span class="lane-name">Purple</span><div class="runner" data-runner="3" style="background:#9b5de5"><span class="fallback">&#9654;</span><img class="sprite" src="assets/racer-purple.webp" alt="" draggable="false"></div></div>
     </div>
-    <div class="message" id="rMessage">Press START. Do not tap early.</div>
+    <div class="message" id="rMessage" aria-live="polite">Press START. Wait for green.</div>
     <div class="controls"><button class="primary" id="rStart">START RACE</button><button class="secondary" id="rAgain">Play again</button></div>
-    <p class="rules">Wait for green, then tap START RACE as fast as you can. Under 320 ms is super fast.</p>
+    <p class="rules">Wait for green, then tap the big zone below the track. Under 250 ms is Lightning! One early tap per game is free.</p>
     <div class="end-panel" id="end-race">
       <div class="big-stars"></div><div class="end-line"></div>
+      <div class="end-stats"><span class="pill">Wins <b id="rEndWins">0</b></span><span class="pill">Best <b id="rEndBest">--</b></span><span class="pill">Average <b id="rEndAvg">--</b></span></div>
       <div class="controls"><button class="primary" data-again="race">Play again</button><button class="secondary" data-home>Home</button></div>
     </div>
+    <div class="tapzone" id="rZone" role="button" aria-label="Tap here when the light turns green"><div id="rZoneText">Wait for green...</div></div>
   </section>
 
   <section id="archer" class="game" aria-label="Archer Duel">
@@ -713,49 +741,128 @@ $("pAgain").addEventListener("click",pReset);
 if(/[?&]qa=1/.test(location.search))window.__pk={decideKick:decideKick,state:function(){return{kick:kick,points:points,goals:goals,streak:streak,bestStreak:bestStreak,lean:lean,busy:busy};},setPower:function(v){stopPower();power=v;pNeedle.style.left="calc("+v+"% - 4px)";},setLean:setLean};
 pReset();
 
-/* ---------- Reaction Race (mechanics unchanged from v1) ---------- */
+/* ---------- Reaction Race v3 ---------- */
+/* Lights: two reds, then a random hold, then green. Tap anywhere in the big zone below the track.
+   First false start each game is free. Runner drawing stays as is: only style.left moves them. */
 var rStart=$("rStart"),rMessage=$("rMessage"),runners=document.querySelectorAll("[data-runner]");
-var rPoints=0,rRound=1,rTimes=[],rState="idle",rTimer=null,rGreenAt=0;
+var rZone=$("rZone"),rZoneText=$("rZoneText"),rPhoto=$("rPhoto"),rTrack=$("rTrack");
+var rPoints=0,rRound=1,rTimes=[],rHist=[],rWins=0,rState="idle",rTimers=[],rGreenAt=0,rFreeUsed=false;
+var rReduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function rLater(fn,ms){rTimers.push(setTimeout(fn,ms));}
+function rClear(){rTimers.forEach(clearTimeout);rTimers=[];}
+function rAvgOf(a){return a.length?Math.round(a.reduce(function(x,y){return x+y;},0)/a.length):null;}
+function rateOf(ms){return ms<250?{k:"lightning",w:"Lightning!"}:ms<350?{k:"super",w:"Super fast"}:ms<500?{k:"fast",w:"Fast"}:{k:"practice",w:"Keep practicing"};}
+function rStats(){if(!current)return{};current.raceStats=current.raceStats||{};return current.raceStats;}
 function rRender(){$("rPoints").textContent=rPoints;$("rRound").textContent=Math.min(rRound,5)+" of 5";
   $("rBest").textContent=rTimes.length?Math.min.apply(null,rTimes)+" ms":"--";
-  $("rAvg").textContent=rTimes.length?Math.round(rTimes.reduce(function(a,b){return a+b;},0)/rTimes.length)+" ms":"--";}
-function lamps(red,green){$("lamp1").classList.toggle("on",red);$("lamp2").classList.toggle("on",red);
+  $("rAvg").textContent=rTimes.length?rAvgOf(rTimes)+" ms":"--";
+  var h="";for(var i=0;i<5;i++){var e=rHist[i],cls="hdot",mark="",lab=(i+1)+"";
+    if(e===null){cls+=" false";mark="X";lab="Early";}
+    else if(e!==undefined){cls+=" "+rateOf(e).k;lab=e+" ms";}
+    if(i===rRound-1&&rRound<=5)cls+=" now";
+    h+='<span class="'+cls+'"><i>'+mark+'</i>'+lab+'</span>';}
+  $("rHistory").innerHTML=h;}
+function lamps(r1,r2,green){$("lamp1").classList.toggle("on",r1);$("lamp2").classList.toggle("on",r2);
   $("lamp3").classList.toggle("on",green);}
 function rResetRunners(){runners.forEach(function(r){r.style.transition="none";r.style.left="7%";void r.offsetWidth;r.style.transition="";});}
-function rFinishRound(text){rState="done";rRound++;rRender();
-  if(rRound>5){rMessage.textContent=text+" Final score: "+rPoints+" points.";rStart.textContent="GAME OVER";rStart.disabled=true;
-    finishGame("race",rPoints,"You scored "+rPoints+" points!");}
-  else{rMessage.textContent=text+" Round "+rRound+" next.";rStart.textContent="START RACE";}}
-rStart.addEventListener("click",function(){
-  if(rState==="idle"||rState==="done"){
-    if(rRound>5)return;
-    rResetRunners();lamps(true,false);rState="waiting";rStart.textContent="WAIT...";
-    rMessage.textContent="Wait for green...";beep(440,.12,"square");
-    rTimer=setTimeout(function(){lamps(false,true);rState="green";rGreenAt=performance.now();
-      rStart.textContent="TAP!";rMessage.textContent="GO!";beep(880,.2,"square");},1200+Math.random()*2200);
-  }else if(rState==="waiting"){
-    clearTimeout(rTimer);lamps(false,false);beep(220,.3,"sawtooth");
-    rFinishRound("False start. No points that round.");
-  }else if(rState==="green"){
-    var mine=Math.round(performance.now()-rGreenAt);rTimes.push(mine);
-    var times=[280+Math.random()*240,mine,300+Math.random()*240,320+Math.random()*240];
-    var place=1+times.filter(function(t,i){return i!==1&&t<mine;}).length;
-    var pts=[0,10,6,3,1][place];if(place===1)pts+=5;rPoints+=pts;
-    runners.forEach(function(r,i){
-      var speed=Math.max(.45,Math.min(1.15,420/times[i]));
-      r.style.left=(45+35*((speed-.45)/.7))+"%";});
-    lamps(false,false);beep(place===1?1046:660,.25,"triangle");
-    if(navigator.vibrate&&place===1)navigator.vibrate([60,40,90]);
-    var names=["","1st","2nd","3rd","4th"];
-    setTimeout(function(){rFinishRound("You finished "+names[place]+" in "+mine+" ms. +"+pts+" points.");},950);
-    rState="racing";rStart.textContent="...";
-  }});
-function rReset(){clearTimeout(rTimer);rPoints=0;rRound=1;rTimes=[];
-  rState="idle";lamps(false,false);rResetRunners();rRender();rStart.disabled=false;
-  hideEnd("race");
-  rStart.textContent="START RACE";rMessage.textContent="Press START. Do not tap early.";}
+function rShowZone(text,sub,go){rZone.classList.add("show");rZone.classList.toggle("go",!!go);
+  rZoneText.innerHTML="";rZoneText.appendChild(document.createTextNode(text));
+  var s=document.createElement("small");s.textContent=sub;rZoneText.appendChild(s);
+  var tb=rTrack.getBoundingClientRect().bottom;
+  rZone.style.top=Math.round(Math.min(Math.max(tb+6,window.innerHeight*.42),window.innerHeight-200))+"px";}
+function rHideZone(){rZone.classList.remove("show","go");}
+
+function startRound(){
+  if(rRound>5||rState==="lights"||rState==="hold"||rState==="green"||rState==="racing")return;
+  rClear();rResetRunners();rPhoto.classList.remove("show");rTrack.classList.remove("flash");lamps(false,false,false);
+  var top=rTrack.getBoundingClientRect().top;
+  if(top<0||top>window.innerHeight*.3)window.scrollBy({top:top-8,behavior:rReduce?"auto":"smooth"});
+  rState="lights";rStart.textContent="WAIT...";rStart.disabled=true;
+  rMessage.textContent="Wait for green...";
+  rLater(function(){rShowZone("Wait for green...","Tap down here when it turns green");lamps(true,false,false);beep(440,.12,"square");},rReduce?0:250);
+  rLater(function(){lamps(true,true,false);beep(440,.12,"square");rState="hold";
+    /* Random hold so nobody can count the rhythm */
+    rLater(goGreen,700+Math.random()*2300);},rReduce?600:850);
+}
+function goGreen(){lamps(false,false,true);rState="green";rGreenAt=performance.now();
+  rShowZone("TAP!","Go go go!",true);rMessage.textContent="GO!";beep(880,.2,"square");}
+function rTap(e){
+  if(e&&e.type==="pointerdown"&&e.button>0)return;
+  if(rState==="lights"||rState==="hold"){falseStart();return;}
+  if(rState!=="green")return;
+  var mine=Math.round(performance.now()-rGreenAt);
+  if(mine<100){falseStart();return;} /* nobody reacts that fast, that was a guess */
+  react(mine);
+}
+function falseStart(){rClear();lamps(false,false,false);rHideZone();beep(220,.3,"sawtooth");
+  if(!rFreeUsed){rFreeUsed=true;rState="idle";rStart.disabled=false;rStart.textContent="TRY AGAIN";
+    rMessage.textContent="Too soon! One free restart.";return;}
+  rHist.push(null);
+  rFinishRound("Too soon! That one counts. No points this round.");}
+
+/* Rivals: each has a style. Red starts fast but wobbles, Green is steady, Purple is a wild card. */
+var RIVALS=[{i:0,min:230,span:300},{i:2,min:310,span:120},{i:3,min:260,span:360}];
+function react(mine){
+  rState="racing";rHideZone();lamps(false,false,false);rTimes.push(mine);rHist.push(mine);
+  var times=[0,mine,0,0];RIVALS.forEach(function(r){times[r.i]=Math.round(r.min+Math.random()*r.span);});
+  var place=1+times.filter(function(t,i){return i!==1&&t<mine;}).length;
+  var pts=[0,10,6,3,1][place];if(place===1){pts+=5;rWins++;}rPoints+=pts;
+  runners.forEach(function(r,i){var speed=Math.max(.45,Math.min(1.15,420/times[i]));
+    r.style.left=(45+35*((speed-.45)/.7))+"%";});
+  var gaps=times.filter(function(t,i){return i!==1;}).map(function(t){return t-mine;});
+  var closest=gaps.reduce(function(a,b){return Math.abs(b)<Math.abs(a)?b:a;});
+  var photo=Math.abs(closest)<=30;
+  var rate=rateOf(mine),names=["","1st","2nd","3rd","4th"];
+  beep(place===1?1046:660,.25,"triangle");
+  if(navigator.vibrate&&place===1)navigator.vibrate([60,40,90]);
+  rStart.textContent="...";
+  var line=rate.w+" "+mine+" ms. You finished "+names[place]+". +"+pts+" points.";
+  rLater(function(){
+    if(photo){rPhoto.innerHTML="";var b=document.createElement("b");b.textContent="PHOTO FINISH!";
+      var s=document.createElement("span");
+      s.textContent=closest>0?"You won by "+closest+" ms":closest<0?"Just behind by "+(-closest)+" ms":"Dead heat! You got it by a nose.";
+      rPhoto.appendChild(b);rPhoto.appendChild(document.createElement("br"));rPhoto.appendChild(s);
+      rPhoto.classList.add("show");if(!rReduce){rTrack.classList.remove("flash");void rTrack.offsetWidth;rTrack.classList.add("flash");}beep(1200,.08,"square");}
+    rLater(function(){rFinishRound(line,rate);},photo?1400:0);
+  },950);
+}
+function rFinishRound(text,rate){rState="done";rRound++;rRender();rStart.disabled=false;
+  rMessage.innerHTML="";
+  if(rate){var tag=document.createElement("span");tag.className="rate "+rate.k;tag.textContent=rate.w;rMessage.appendChild(tag);
+    text=text.replace(rate.w+" ","");}
+  rMessage.appendChild(document.createTextNode(text));
+  if(rRound>5){rStart.textContent="GAME OVER";rStart.disabled=true;rEnd();}
+  else rStart.textContent="START ROUND "+rRound;}
+function rEnd(){
+  var best=rTimes.length?Math.min.apply(null,rTimes):null,avg=rAvgOf(rTimes),st=rStats(),newBest=false;
+  if(best!==null&&current){if(!st.bestMs||best<st.bestMs){st.bestMs=best;newBest=true;}
+    if(avg!==null&&(!st.bestAvg||avg<st.bestAvg))st.bestAvg=avg;}
+  $("rEndWins").textContent=rWins+" / 5";$("rEndBest").textContent=best===null?"--":best+" ms";
+  $("rEndAvg").textContent=avg===null?"--":avg+" ms";
+  finishGame("race",rPoints,newBest?"New best time! "+best+" ms":rWins>=3?"You won "+rWins+" races!":"You scored "+rPoints+" points!");
+}
+rStart.addEventListener("click",startRound);
+document.querySelectorAll('[data-open="race"]').forEach(function(b){b.addEventListener("click",function(){if(rState==="idle"&&rRound===1)rReset();});});
+rZone.addEventListener("pointerdown",function(e){e.preventDefault();rTap(e);});
+rTrack.addEventListener("pointerdown",function(e){if(rState!=="idle"&&rState!=="done")rTap(e);});
+document.addEventListener("keydown",function(e){
+  if(!$("race").classList.contains("active"))return;
+  if(e.key!==" "&&e.key!=="Enter")return;
+  if(rState==="lights"||rState==="hold"||rState==="green"){e.preventDefault();rTap();}
+});
+document.querySelectorAll("#race [data-home]").forEach(function(b){b.addEventListener("click",function(){
+  rClear();rHideZone();if(rState!=="done"&&rState!=="idle"){rState="idle";lamps(false,false,false);rStart.disabled=false;rStart.textContent="START ROUND "+rRound;}});});
+function rReset(){rClear();rHideZone();rPoints=0;rRound=1;rTimes=[];rHist=[];rWins=0;rFreeUsed=false;
+  rState="idle";lamps(false,false,false);rResetRunners();rPhoto.classList.remove("show");rRender();rStart.disabled=false;
+  hideEnd("race");rStart.textContent="START RACE";
+  var st=rStats();
+  if(st.bestMs){rMessage.innerHTML="";var t=document.createElement("span");t.className="target";
+    t.textContent="Beat your best: "+st.bestMs+" ms. ";rMessage.appendChild(t);
+    rMessage.appendChild(document.createTextNode("Press START."));}
+  else rMessage.textContent="Press START. Wait for green.";}
 $("rAgain").addEventListener("click",rReset);
-rRender();
+if(/[?&]qa=1/.test(location.search))window.__rr={state:function(){return{state:rState,round:rRound,points:rPoints,times:rTimes.slice(),hist:rHist.slice(),wins:rWins,free:rFreeUsed};}};
+rReset();
 
 /* ---------- Archer Duel (mechanics unchanged from v1) ---------- */
 var canvas=$("aCanvas"),ctx=canvas.getContext("2d"),aShoot=$("aShoot"),aMessage=$("aMessage");
