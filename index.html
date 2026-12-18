@@ -5,9 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Play Games</title>
 <meta name="description" content="Three quick games: Penalty Kick, Reaction Race, and Archer Duel. Pick a player and play.">
+<meta name="theme-color" content="#0d2d6b">
+<link rel="icon" type="image/webp" href="assets/icon-play-games.webp">
+<link rel="apple-touch-icon" href="assets/icon-play-games.webp">
 <link rel="preload" as="image" href="assets/bg-stadium.webp">
 <link rel="preload" as="image" href="assets/bg-track.webp">
 <link rel="preload" as="image" href="assets/bg-hills.webp">
+<link rel="preload" as="image" href="assets/archer.webp">
 <link rel="preload" as="image" href="assets/goalie-ready.webp">
 <link rel="preload" as="image" href="assets/goalie-dive-left.webp">
 <link rel="preload" as="image" href="assets/goalie-dive-right.webp">
@@ -42,9 +46,13 @@
   .avatar-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
   .avatar-btn{aspect-ratio:1;border-radius:20px;background:rgba(255,255,255,.1);
     border:4px solid transparent;display:grid;place-items:center;padding:8px;min-height:64px}
-  .avatar-btn[aria-pressed="true"]{border-color:#ffd93d;background:rgba(255,217,61,.18)}
-  .avatar-btn svg,.profile-tile svg,.who svg{width:100%;height:100%;max-width:72px;max-height:72px;display:block}
-  .profile-tile svg{width:62px;height:62px}
+  .avatar-btn[aria-pressed="true"]{border-color:#ffd93d;background:rgba(255,217,61,.18);box-shadow:0 0 0 3px rgba(255,217,61,.45)}
+  .avatar-btn[aria-pressed="true"] img{animation:avatar-bounce .45s ease}
+  @keyframes avatar-bounce{0%{transform:scale(1.32)}40%{transform:scale(1.5) rotate(-3deg)}100%{transform:scale(1.32)}}
+  @media (prefers-reduced-motion:reduce){.avatar-btn[aria-pressed="true"] img{animation:none}}
+  .avatar-btn svg,.profile-tile svg,.who svg,.avatar-btn img,.profile-tile img,.who img{width:100%;height:100%;max-width:72px;max-height:72px;display:block;object-fit:contain}
+  .avatar-btn img,.profile-tile img,.who img{max-width:100%;max-height:100%;transform:scale(1.32)}
+  .profile-tile svg,.profile-tile img{width:72px;height:72px}
   label.nick-label{display:block;font-weight:900;color:#cfeaff;margin:0 0 8px;font-size:17px}
   #nickInput{width:100%;min-height:60px;border-radius:16px;border:3px solid rgba(255,255,255,.4);
     background:#071b3a;color:#fff;font:inherit;font-size:22px;font-weight:800;padding:10px 16px;margin-bottom:16px}
@@ -62,7 +70,7 @@
   .home-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
   .who{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.1);
     border:3px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 20px 6px 8px;min-height:64px}
-  .who svg{width:48px;height:48px}
+  .who svg,.who img{width:52px;height:52px}
   .who .hi{font-size:clamp(19px,4.5vw,25px);max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .star-total{margin-left:auto;background:rgba(255,217,61,.16);border:3px solid #ffd93d;color:#ffd93d;
     border-radius:999px;padding:10px 18px;font-size:21px;font-weight:900;min-height:56px;display:flex;align-items:center}
@@ -376,19 +384,28 @@
 "use strict";
 var $=function(id){return document.getElementById(id);};
 
-/* ---------- Avatars: chunky SVG, drawn in code ---------- */
+/* ---------- Avatars: Gemini art, SVG fallback ---------- */
 function svg(inner){return '<svg viewBox="0 0 100 100" aria-hidden="true">'+inner+'</svg>';}
 var AVATARS=[
- {id:"ball",name:"Soccer ball",art:svg('<circle cx="50" cy="50" r="42" fill="#fff" stroke="#17365d" stroke-width="5"/><polygon points="50,34 65,45 59,62 41,62 35,45" fill="#222"/><path d="M50 34V14M65 45l18-7M59 62l11 15M41 62L30 77M35 45l-18-7" stroke="#222" stroke-width="5"/>')},
- {id:"rocket",name:"Rocket",art:svg('<path d="M50 6c14 12 20 28 20 46l-20 14-20-14c0-18 6-34 20-46z" fill="#ff5964" stroke="#17365d" stroke-width="4"/><circle cx="50" cy="40" r="10" fill="#bfe3ff" stroke="#17365d" stroke-width="4"/><path d="M30 52L14 76l18-4M70 52l16 24-18-4" fill="#ffd93d" stroke="#17365d" stroke-width="4"/><path d="M42 70c0 12 4 18 8 24 4-6 8-12 8-24z" fill="#ff9f1c"/>')},
- {id:"shark",name:"Shark",art:svg('<path d="M8 58c16-24 44-34 66-26l18-14-4 24c6 10 4 22-4 30l4 16-20-12c-24 6-48-2-60-18z" fill="#6ecbff" stroke="#17365d" stroke-width="4"/><path d="M14 62c14 10 36 14 56 8-8 12-24 16-38 10-9-4-15-10-18-18z" fill="#fff"/><circle cx="34" cy="50" r="5" fill="#17365d"/><path d="M16 64l7 8 5-7 6 8 5-7" fill="#fff" stroke="#17365d" stroke-width="3"/>')},
- {id:"bolt",name:"Lightning",art:svg('<polygon points="56,4 18,56 42,56 34,96 82,40 54,40" fill="#ffd93d" stroke="#17365d" stroke-width="5" stroke-linejoin="round"/>')},
- {id:"star",name:"Star",art:svg('<polygon points="50,6 62,38 96,39 69,60 79,93 50,74 21,93 31,60 4,39 38,38" fill="#ffd93d" stroke="#17365d" stroke-width="5" stroke-linejoin="round"/><circle cx="42" cy="50" r="4" fill="#17365d"/><circle cx="58" cy="50" r="4" fill="#17365d"/><path d="M42 62q8 7 16 0" fill="none" stroke="#17365d" stroke-width="4" stroke-linecap="round"/>')},
- {id:"robot",name:"Robot",art:svg('<rect x="18" y="30" width="64" height="52" rx="14" fill="#9b5de5" stroke="#17365d" stroke-width="5"/><path d="M50 30V14" stroke="#17365d" stroke-width="6"/><circle cx="50" cy="11" r="7" fill="#00C99C" stroke="#17365d" stroke-width="4"/><circle cx="37" cy="52" r="7" fill="#ffd93d"/><circle cx="63" cy="52" r="7" fill="#ffd93d"/><rect x="38" y="67" width="24" height="7" rx="3" fill="#fff"/><rect x="8" y="46" width="10" height="20" rx="5" fill="#00C99C"/><rect x="82" y="46" width="10" height="20" rx="5" fill="#00C99C"/>')},
- {id:"dragon",name:"Dragon",art:svg('<path d="M28 88c-8-22 2-40 18-48L34 22l18 10 6-18 8 18 18-8-10 18c12 10 14 28 4 42-12 14-38 16-50 4z" fill="#2ee66b" stroke="#17365d" stroke-width="4"/><circle cx="44" cy="52" r="5" fill="#17365d"/><circle cx="64" cy="52" r="5" fill="#17365d"/><path d="M42 70q10 8 22 0" fill="none" stroke="#17365d" stroke-width="4" stroke-linecap="round"/><path d="M48 74l4 8 4-8" fill="#fff"/><circle cx="34" cy="64" r="5" fill="#ffb3ba"/><circle cx="74" cy="64" r="5" fill="#ffb3ba"/>')},
- {id:"car",name:"Race car",art:svg('<path d="M8 66l10-18c2-4 6-6 11-6h14l10-16c2-3 5-4 9-4h12c5 0 8 2 11 6l9 14h14c5 0 9 4 9 9v15z" fill="#ff5964" stroke="#17365d" stroke-width="4"/><path d="M46 42l8-13h16l8 13z" fill="#bfe3ff"/><rect x="6" y="60" width="88" height="10" rx="5" fill="#ffd93d"/><circle cx="28" cy="74" r="12" fill="#222" stroke="#fff" stroke-width="4"/><circle cx="72" cy="74" r="12" fill="#222" stroke="#fff" stroke-width="4"/>')}
+ {id:"ball",img:"assets/avatar-ball.webp",name:"Soccer ball",art:svg('<circle cx="50" cy="50" r="42" fill="#fff" stroke="#17365d" stroke-width="5"/><polygon points="50,34 65,45 59,62 41,62 35,45" fill="#222"/><path d="M50 34V14M65 45l18-7M59 62l11 15M41 62L30 77M35 45l-18-7" stroke="#222" stroke-width="5"/>')},
+ {id:"rocket",img:"assets/avatar-rocket.webp",name:"Rocket",art:svg('<path d="M50 6c14 12 20 28 20 46l-20 14-20-14c0-18 6-34 20-46z" fill="#ff5964" stroke="#17365d" stroke-width="4"/><circle cx="50" cy="40" r="10" fill="#bfe3ff" stroke="#17365d" stroke-width="4"/><path d="M30 52L14 76l18-4M70 52l16 24-18-4" fill="#ffd93d" stroke="#17365d" stroke-width="4"/><path d="M42 70c0 12 4 18 8 24 4-6 8-12 8-24z" fill="#ff9f1c"/>')},
+ {id:"shark",img:"assets/avatar-shark.webp",name:"Shark",art:svg('<path d="M8 58c16-24 44-34 66-26l18-14-4 24c6 10 4 22-4 30l4 16-20-12c-24 6-48-2-60-18z" fill="#6ecbff" stroke="#17365d" stroke-width="4"/><path d="M14 62c14 10 36 14 56 8-8 12-24 16-38 10-9-4-15-10-18-18z" fill="#fff"/><circle cx="34" cy="50" r="5" fill="#17365d"/><path d="M16 64l7 8 5-7 6 8 5-7" fill="#fff" stroke="#17365d" stroke-width="3"/>')},
+ {id:"bolt",img:"assets/avatar-lightning.webp",name:"Lightning",art:svg('<polygon points="56,4 18,56 42,56 34,96 82,40 54,40" fill="#ffd93d" stroke="#17365d" stroke-width="5" stroke-linejoin="round"/>')},
+ {id:"star",img:"assets/avatar-star.webp",name:"Star",art:svg('<polygon points="50,6 62,38 96,39 69,60 79,93 50,74 21,93 31,60 4,39 38,38" fill="#ffd93d" stroke="#17365d" stroke-width="5" stroke-linejoin="round"/><circle cx="42" cy="50" r="4" fill="#17365d"/><circle cx="58" cy="50" r="4" fill="#17365d"/><path d="M42 62q8 7 16 0" fill="none" stroke="#17365d" stroke-width="4" stroke-linecap="round"/>')},
+ {id:"robot",img:"assets/avatar-robot.webp",name:"Robot",art:svg('<rect x="18" y="30" width="64" height="52" rx="14" fill="#9b5de5" stroke="#17365d" stroke-width="5"/><path d="M50 30V14" stroke="#17365d" stroke-width="6"/><circle cx="50" cy="11" r="7" fill="#00C99C" stroke="#17365d" stroke-width="4"/><circle cx="37" cy="52" r="7" fill="#ffd93d"/><circle cx="63" cy="52" r="7" fill="#ffd93d"/><rect x="38" y="67" width="24" height="7" rx="3" fill="#fff"/><rect x="8" y="46" width="10" height="20" rx="5" fill="#00C99C"/><rect x="82" y="46" width="10" height="20" rx="5" fill="#00C99C"/>')},
+ {id:"dragon",img:"assets/avatar-dragon.webp",name:"Dragon",art:svg('<path d="M28 88c-8-22 2-40 18-48L34 22l18 10 6-18 8 18 18-8-10 18c12 10 14 28 4 42-12 14-38 16-50 4z" fill="#2ee66b" stroke="#17365d" stroke-width="4"/><circle cx="44" cy="52" r="5" fill="#17365d"/><circle cx="64" cy="52" r="5" fill="#17365d"/><path d="M42 70q10 8 22 0" fill="none" stroke="#17365d" stroke-width="4" stroke-linecap="round"/><path d="M48 74l4 8 4-8" fill="#fff"/><circle cx="34" cy="64" r="5" fill="#ffb3ba"/><circle cx="74" cy="64" r="5" fill="#ffb3ba"/>')},
+ {id:"car",img:"assets/avatar-car.webp",name:"Race car",art:svg('<path d="M8 66l10-18c2-4 6-6 11-6h14l10-16c2-3 5-4 9-4h12c5 0 8 2 11 6l9 14h14c5 0 9 4 9 9v15z" fill="#ff5964" stroke="#17365d" stroke-width="4"/><path d="M46 42l8-13h16l8 13z" fill="#bfe3ff"/><rect x="6" y="60" width="88" height="10" rx="5" fill="#ffd93d"/><circle cx="28" cy="74" r="12" fill="#222" stroke="#fff" stroke-width="4"/><circle cx="72" cy="74" r="12" fill="#222" stroke="#fff" stroke-width="4"/>')}
 ];
-function avatarArt(id){for(var i=0;i<AVATARS.length;i++)if(AVATARS[i].id===id)return AVATARS[i].art;return AVATARS[0].art;}
+function avatarById(id){for(var i=0;i<AVATARS.length;i++)if(AVATARS[i].id===id)return AVATARS[i];return AVATARS[0];}
+function avatarArt(id){var a=avatarById(id);
+  return '<img src="'+a.img+'" alt="" width="512" height="512" data-avatar-fallback="'+a.id+'">';}
+document.addEventListener("error",function(e){var t=e.target;
+  if(t&&t.getAttribute&&t.getAttribute("data-avatar-fallback")){
+    var span=document.createElement("span");span.innerHTML=avatarById(t.getAttribute("data-avatar-fallback")).art;
+    if(t.parentNode)t.parentNode.replaceChild(span.firstChild,t);}},true);
+function preloadAvatars(){AVATARS.forEach(function(a){var i=new Image();i.src=a.img;});}
+if(window.requestIdleCallback)requestIdleCallback(preloadAvatars,{timeout:2500});
+else window.addEventListener("load",function(){setTimeout(preloadAvatars,600);});
 
 /* ---------- Profiles: this device only ---------- */
 var KEY="playGamesProfilesV1", SKEY="playGamesSoundV1";
@@ -438,7 +455,7 @@ function renderAvatarGrid(){
   AVATARS.forEach(function(a){
     var b=document.createElement("button");b.type="button";b.className="avatar-btn";
     b.setAttribute("aria-label",a.name);b.setAttribute("aria-pressed",a.id===pickedAvatar?"true":"false");
-    b.innerHTML=a.art;
+    b.innerHTML=avatarArt(a.id);
     b.addEventListener("click",function(){pickedAvatar=a.id;renderAvatarGrid();beep(760,.07,"triangle");});
     grid.appendChild(b);
   });
@@ -853,6 +870,9 @@ var aScore=0,aArrows=5,aWind=0,targetY=210,arrow=null,aBusy=false;
 var hillsImg=new Image(),hillsReady=false;
 hillsImg.onload=function(){hillsReady=true;drawArcher();};
 hillsImg.src="assets/bg-hills.webp";
+var archerImg=new Image(),archerReady=false;
+archerImg.onload=function(){archerReady=true;drawArcher();};
+archerImg.src="assets/archer.webp";
 function newWind(){aWind=Math.round(Math.random()*10-5);
   $("aWind").textContent=aWind===0?"calm":(aWind>0?"\u2192 "+aWind:"\u2190 "+Math.abs(aWind));}
 function aRender(){$("aScore").textContent=aScore;$("aArrows").textContent=aArrows;}
@@ -868,7 +888,8 @@ function drawArcher(){
   [[66,"#ffffff"],[52,"#222"],[38,"#3a86ff"],[25,"#ff5964"],[12,"#ffd93d"]].forEach(function(r){
     ctx.fillStyle=r[1];ctx.beginPath();ctx.arc(748,targetY,r[0],0,7);ctx.fill();
     ctx.strokeStyle="rgba(0,0,0,.25)";ctx.lineWidth=2;ctx.stroke();});
-  ctx.strokeStyle="#17365d";ctx.lineWidth=9;ctx.lineCap="round";
+  if(archerReady){ctx.drawImage(archerImg,130,45,585,710,14,157,188,228);}
+  else{ctx.strokeStyle="#17365d";ctx.lineWidth=9;ctx.lineCap="round";
   ctx.beginPath();ctx.moveTo(82,382);ctx.lineTo(92,322);ctx.moveTo(104,382);ctx.lineTo(94,322);ctx.stroke();
   ctx.beginPath();ctx.moveTo(93,322);ctx.lineTo(96,262);ctx.stroke();
   ctx.fillStyle="#f2c29b";ctx.beginPath();ctx.arc(98,238,20,0,7);ctx.fill();
@@ -876,7 +897,7 @@ function drawArcher(){
   ctx.strokeStyle="#7a4a12";ctx.lineWidth=7;ctx.beginPath();ctx.arc(132,300,58,-1.15,1.15);ctx.stroke();
   ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();
   ctx.moveTo(132+Math.cos(-1.15)*58,300+Math.sin(-1.15)*58);
-  ctx.lineTo(132+Math.cos(1.15)*58,300+Math.sin(1.15)*58);ctx.stroke();
+  ctx.lineTo(132+Math.cos(1.15)*58,300+Math.sin(1.15)*58);ctx.stroke();}
   if(!arrow&&aArrows>0){var s=arrowStart(),v=velocity(),x=s.x,y=s.y,vx=v.x,vy=v.y;
     ctx.fillStyle="#17365d";
     for(var i=0;i<26;i++){x+=vx;y+=vy;vy+=.22;vx+=aWind*.006;
