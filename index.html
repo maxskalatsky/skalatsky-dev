@@ -910,7 +910,7 @@ var HEATS=[
   {venue:"Stadium day, faster rivals",cls:"",rival:.85,hold:[700,2600],ground:1},
   {venue:"Rain",cls:"rain",rival:.87,hold:[1300,3800],ground:1,note:"Rain! The green light takes longer. Stay ready."},
   {venue:"Beach",cls:"beach",rival:.89,hold:[700,2600],ground:.86,note:"Sand is slow. Keep a steady rhythm."},
-  {venue:"Night final",cls:"night",rival:.95,hold:[900,3000],ground:1,note:"Night final. The fastest rivals of the day."}
+  {venue:"Night final",cls:"night",rival:.95,hold:[900,3000],ground:1,note:"The fastest rivals of the day."}
 ];
 var HURDLES=[35,70];
 /* Tuned by simulation: about 4 alternating taps a second wins the first heat sometimes, 5 wins often, the final needs more */
@@ -981,7 +981,7 @@ function setPad(){$("rPad").classList.toggle("show",rState==="run"&&rMode===1);$
 
 function startHeat(){
   if(rState!=="idle"&&rState!=="ready")return;
-  rClear();$("rResults").classList.remove("show");$("rModes").hidden=true;
+  rClear();$("rResults").classList.remove("show");$("rModes").style.display="none";$("rAgain").style.display="none";
   makeRacers();buildHurdles();rPhoto.classList.remove("show");rTrack.classList.remove("flash","zoom");rRender();
   rRacers.forEach(function(r){r.el.classList.remove("stumble");});placeRunners(0);lamps(false,false,false);
   updateMeter();
@@ -1019,7 +1019,7 @@ function falseStart(r){beep(220,.3,"sawtooth");
     if(rState==="run")rLater(function(){if(!r.started)launch(r,null);},Math.max(0,rGreenAt+1000-performance.now()));}}
 function launch(r,ms){var now=performance.now();r.started=true;r.launchAt=(now-rT0)/1000;
   var msg,rate=null;
-  if(ms===null){r.v=6;msg=r.pid===2?"P2 late start.":"Late start. Run!";}
+  if(ms===null){r.v=6;msg=r.pid===2?"P2 late start":"Late start";}
   else{r.react=ms;rate=rateOf(ms);
     if(r.pid===1&&rMode===1)rReacts.push(ms);
     if(ms<250){r.v=12;r.boostUntil=r.launchAt+1.2;msg="Perfect Launch! "+ms+" ms";beep(1046,.15,"triangle");if(navigator.vibrate)navigator.vibrate(40);}
@@ -1029,7 +1029,7 @@ function launch(r,ms){var now=performance.now();r.started=true;r.launchAt=(now-r
   if(rMode===2){var other=humans().filter(function(x){return!x.started;});
     if(other.length)rShowSplitZone(true);else rHideZone();
     rSay((r.pid===1?"P1 ":"P2 ")+msg,rate);}
-  else{rHideZone();rSay(msg+". Now LEFT, RIGHT, LEFT, RIGHT!",rate);}
+  else{rHideZone();rSay(msg+". Now run: LEFT, RIGHT, LEFT, RIGHT!",rate);}
   setPad();rRender();}
 
 /* ---------- Run ---------- */
@@ -1070,7 +1070,7 @@ function loop(now){
     if(r.human){r.v-=P_DRAG*(r.v-P_MIN*r.g)*dt;if(t<r.boostUntil)r.v=Math.max(r.v,14*r.g);}
     else{var tv=rivalTarget(r);r.v+=(tv-r.v)*Math.min(1,2.5*dt);}
     r.d+=r.v*dt;
-    hurdleCheck(r,t);
+    if(rMode===1)hurdleCheck(r,t);
     if(!r.human&&Math.random()<dt*2.2)puff(r);
     if(r.d>=100){var over=(r.d-100)/Math.max(1,r.v);r.d=100;r.done=true;r.t=t-over;r.leanUntil=t+.5;}});
   placeRunners(t);updateMeter();
@@ -1082,7 +1082,7 @@ function rowHtml(place,r,val,note,me){return'<tr'+(me?' class="me"':'')+'><td cl
   esc(nameOf(r))+'</span>'+(note?'<span class="note">'+esc(note)+'</span>':'')+'</td><td class="v">'+esc(val)+'</td></tr>';}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function nameOf(i){if(rMode===2&&i===0)return"P2";if(i===1)return rMode===2?"P1":(current&&current.nick?current.nick:"You");return R_NAMES[i];}
-function finishHeat(){rState="results";rRaf=null;setPad();rHideZone();
+function finishHeat(){rState="results";rRaf=null;setPad();rHideZone();rStart.style.display="none";
   rRacers.forEach(function(r){if(!r.done){r.done=true;r.t=99;}});
   var order=rRacers.slice().sort(function(a,b){return a.t-b.t;}),me=rRacers[1];
   var place=order.indexOf(me)+1,names=["","1st","2nd","3rd","4th"];
@@ -1102,7 +1102,7 @@ function finishHeat(){rState="results";rRaf=null;setPad();rHideZone();
       $("rNext").textContent=rHeat>=4?"See the trophy":"Next heat";}
     else{var p1=rRacers[1],p2=rRacers[0],w=p1.t<p2.t?"P1 wins!":p2.t<p1.t?"P2 wins!":"Dead heat!";
       $("rResTitle").textContent=w;$("rStandTable").innerHTML="";$("rStandTable").hidden=true;$("rStandTable").previousElementSibling.hidden=true;
-      $("rNext").textContent="Race again";}
+      $("rNext").textContent="Race again";$("rModes").style.display="";$("rAgain").style.display="";}
     $("rResults").classList.add("show");
     rSay(rMode===2?$("rResTitle").textContent:"You finished "+names[place]+". +"+pts[place-1]+" points.");
     beep(place===1?1046:660,.25,"triangle");if(navigator.vibrate&&place===1)navigator.vibrate([60,40,90]);
@@ -1113,9 +1113,9 @@ function finishHeat(){rState="results";rRaf=null;setPad();rHideZone();
     if(!rReduce){rTrack.classList.add("zoom");rTrack.classList.remove("flash");void rTrack.offsetWidth;rTrack.classList.add("flash");}
     beep(1200,.08,"square");rLater(function(){rTrack.classList.remove("zoom");show();},1500);}
   else rLater(show,rReduce?0:500);}
-function nextHeat(){if(rMode===2){rState="idle";startHeat();return;}
+function nextHeat(){if(rMode===2){rState="idle";rStart.style.display="";startHeat();return;}
   if(rHeat>=4){rChampEnd();return;}
-  rHeat++;rState="idle";$("rResults").classList.remove("show");rRender();
+  rHeat++;rState="idle";$("rResults").classList.remove("show");rStart.style.display="";rRender();
   makeRacers();placeRunners(0);buildHurdles();
   rStart.disabled=false;rStart.textContent="START HEAT "+(rHeat+1);
   rSay("Heat "+(rHeat+1)+": "+HEATS[rHeat].venue+". "+(HEATS[rHeat].note||"Press START."));}
@@ -1164,7 +1164,7 @@ function setMode(m){rMode=m;$("rMode1").setAttribute("aria-pressed",m===1?"true"
 $("rMode1").addEventListener("click",function(){setMode(1);});$("rMode2").addEventListener("click",function(){setMode(2);});
 function rReset(keepMode){rClear();rHideZone();rHeat=0;rTable=[0,0,0,0];rWins=0;rReacts=[];rFreeUsed=false;
   rState="idle";lamps(false,false,false);makeRacers();placeRunners(0);buildHurdles();rPhoto.classList.remove("show");rTrack.classList.remove("zoom","flash");
-  $("rResults").classList.remove("show");$("rModes").hidden=false;setPad();rRender();rStart.disabled=false;
+  $("rResults").classList.remove("show");$("rModes").style.display="";$("rAgain").style.display="";rStart.style.display="";setPad();rRender();rStart.disabled=false;
   hideEnd("race");rStart.textContent=rMode===2?"START 2 PLAYER RACE":"START HEAT 1";updateMeter();
   var st=rStats();
   if(rMode===2)rSay("Two players, one phone. P1 on the left, P2 on the right.");
