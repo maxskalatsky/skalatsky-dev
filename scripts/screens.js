@@ -8,7 +8,7 @@ var KICKS=[["goal",1.95,1.92,69,"goal"],["save",1.5,1.1,69,"saved"],["post",2.45
 var S=function(js){return "(function(){var s=window.__fp.state();return "+js+";})()";};
 async function tour(browser,name,vp,video){var o={viewport:vp,deviceScaleFactor:video?1:2};if(video)o.recordVideo={dir:OUT,size:vp};
   var ctx=await browser.newContext(o),pg=await ctx.newPage(),shot=async function(n){if(!video)await pg.screenshot({path:path.join(OUT,name+"-"+n+".png")});};
-  await pg.goto(B.page+"?qa=1");await pg.click("#guestBtn");await shot("0-home");await pg.click("[data-open=penaltyPick]");await pg.waitForTimeout(400);await shot("1-choice");await pg.click("[data-open=fpen]");
+  await pg.goto(B.page+"?qa=1");await pg.click("#guestBtn");await shot("0-home");await pg.click("[data-open=fpen]");
   for(var i=0;i<KICKS.length;i++){var k=KICKS[i];await pg.waitForFunction(S("s.phase==='aim'&&s.kick==="+(i+1)+"&&s.ph>1.7"),null,{timeout:20000});
     var a=await pg.evaluate(function(k){var c=window.__fp.screen(0,1.15,8.5),t=window.__fp.screen(k[1],k[2],8.5);return[t.x-c.x,t.y-c.y];},k),x=vp.width/2,y=vp.height*.6;
     await pg.mouse.move(x,y);await pg.mouse.down();await pg.mouse.move(x+a[0]/1.45,y+a[1]/1.45,{steps:video?24:6});await pg.mouse.up();await pg.waitForTimeout(video?700:350);
@@ -21,7 +21,7 @@ async function tour(browser,name,vp,video){var o={viewport:vp,deviceScaleFactor:
   await ctx.close();if(video){var f=await pg.video().path();fs.renameSync(f,path.join(OUT,name+".webm"));}}
 async function rate(browser,dpr,slow){var ctx=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:dpr}),pg=await ctx.newPage();await pg.goto(B.page+"?qa=1");
   if(slow>1)await(await ctx.newCDPSession(pg)).send("Emulation.setCPUThrottlingRate",{rate:slow});
-  await pg.click("#guestBtn");await pg.click("[data-open=penaltyPick]");await pg.click("[data-open=fpen]");
+  await pg.click("#guestBtn");await pg.click("[data-open=fpen]");
   await pg.evaluate(function(){window.__t=[];var l=0;(function f(t){if(l)window.__t.push(t-l);l=t;requestAnimationFrame(f);})(0);});
   for(var i=0;i<4;i++){await pg.waitForFunction(S("s.phase==='aim'&&s.kick==="+(i+1)+"&&s.ph>.8"),null,{timeout:40000});
     await pg.evaluate(function(i){window.__fp.setAim(i%2?1.8:-1.8,1.2);window.__fp.setPower(69);document.getElementById("fpShoot").click();},i);}
