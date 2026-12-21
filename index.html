@@ -228,6 +228,12 @@
 
   /* Archer */
   canvas{display:block;width:100%;height:auto;border-radius:22px;border:3px solid rgba(255,255,255,.25);box-shadow:0 18px 40px rgba(0,0,0,.35);background:#0d2d6b}
+  #aCanvas{touch-action:none;cursor:grab}
+  .chips{display:flex;gap:8px;justify-content:center;margin:0 0 12px}
+  .chip{min-width:52px;text-align:center;border-radius:999px;padding:6px 10px;font-weight:900;font-size:16px;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.4)}
+  .chip.empty{color:rgba(255,255,255,.5)}
+  .chip.gold{border-color:#ffd93d;color:#ffd93d;box-shadow:0 0 12px rgba(255,217,61,.45)}
+  .chip.gold:not(.empty){background:#ffd93d;color:#17365d}
   .sliders{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:680px;margin:16px auto 0}
   .sliders label{font-weight:900;color:#cfeaff;font-size:18px}
   .sliders output{color:#ffd93d}
@@ -365,16 +371,18 @@
   <section id="archer" class="game" aria-label="Archer Duel">
     <div class="topbar"><button class="back" data-home>&#8592; Home</button><h2>Archer Duel</h2></div>
     <div class="scorebar"><span class="pill">Score <b id="aScore">0</b></span><span class="pill">Arrows <b id="aArrows">5</b></span><span class="pill">Wind <b id="aWind">calm</b></span></div>
+    <div class="chips" id="aChips" aria-label="Points for each arrow"></div>
     <canvas id="aCanvas" width="880" height="440" aria-label="Archer game field"></canvas>
-    <div class="message" id="aMessage">Set your angle and power.</div>
+    <div class="message" id="aMessage" aria-live="polite">Drag back from the bow and let go. Or use the sliders.</div>
     <div class="sliders">
       <label>Angle <output id="aAngleOut">32&deg;</output><input type="range" id="aAngle" min="5" max="70" value="32"></label>
       <label>Power <output id="aPowerOut">62</output><input type="range" id="aPower" min="20" max="100" value="62"></label>
     </div>
     <div class="controls"><button class="primary" id="aShoot">SHOOT</button><button class="secondary" id="aAgain">Play again</button></div>
-    <p class="rules">The dotted line shows the start of the arrow path. Bullseye = 100 points.</p>
+    <p class="rules">Drag back like a bowstring and let go. The dots show only the start, so watch the wind flag. Bullseye 100. Arrow 5 is golden: double points.</p>
     <div class="end-panel" id="end-archer">
       <div class="big-stars"></div><div class="end-line"></div>
+      <div class="end-stats"><span class="pill">Total <b id="aEndTotal">0</b></span><span class="pill">Best arrow <b id="aEndBest">0</b></span><span class="pill">Bullseyes <b id="aEndBulls">0</b></span></div>
       <div class="controls"><button class="primary" data-again="archer">Play again</button><button class="secondary" data-home>Home</button></div>
     </div>
   </section>
@@ -864,29 +872,69 @@ $("rAgain").addEventListener("click",rReset);
 if(/[?&]qa=1/.test(location.search))window.__rr={state:function(){return{state:rState,round:rRound,points:rPoints,times:rTimes.slice(),hist:rHist.slice(),wins:rWins,free:rFreeUsed};}};
 rReset();
 
-/* ---------- Archer Duel (mechanics unchanged from v1) ---------- */
+/* ---------- Archer Duel v3 ---------- */
+/* Drag back like a bowstring to aim and set power, let go to shoot. Sliders still work.
+   Wind shows on a flag and drifting leaves. Target moves farther and higher each arrow.
+   Arrow 5 is golden: double points. */
 var canvas=$("aCanvas"),ctx=canvas.getContext("2d"),aShoot=$("aShoot"),aMessage=$("aMessage");
-var aScore=0,aArrows=5,aWind=0,targetY=210,arrow=null,aBusy=false;
+var aScore=0,aArrows=5,aWind=0,targetY=210,targetX=700,arrow=null,aBusy=false;
+var aPts=[],aBull=0,aBest=0,aPull=null,aZoom=null,aLoop=null,aBaseY=210,aStuck=null;
+var aReduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var leaves=[];for(var li=0;li<14;li++)leaves.push({x:Math.random()*880,y:30+Math.random()*330,s:.6+Math.random()*.8,r:Math.random()*6});
 var hillsImg=new Image(),hillsReady=false;
 hillsImg.onload=function(){hillsReady=true;drawArcher();};
 hillsImg.src="assets/bg-hills.webp";
 var archerImg=new Image(),archerReady=false;
 archerImg.onload=function(){archerReady=true;drawArcher();};
 archerImg.src="assets/archer.webp";
+function arrowNum(){return 6-aArrows;}
+function golden(){return aArrows===1;}
 function newWind(){aWind=Math.round(Math.random()*10-5);
   $("aWind").textContent=aWind===0?"calm":(aWind>0?"\u2192 "+aWind:"\u2190 "+Math.abs(aWind));}
-function aRender(){$("aScore").textContent=aScore;$("aArrows").textContent=aArrows;}
-function arrowStart(){return{x:118,y:318};}
+/* Each arrow the target sits a bit farther and a bit higher */
+function placeTarget(){var n=arrowNum();targetX=690+(n-1)*25;aBaseY=Math.max(120,Math.min(300,275-(n-1)*28+(Math.random()*40-20)));targetY=aBaseY;}
+function aRender(){$("aScore").textContent=aScore;$("aArrows").textContent=aArrows;
+  var h="";for(var i=0;i<5;i++){var p=aPts[i],g=i===4;
+    h+='<span class="chip'+(g?" gold":"")+(p===undefined?" empty":"")+'">'+(p===undefined?(g?"x2":"&nbsp;"):p)+'</span>';}
+  $("aChips").innerHTML=h;}
+/* The arrow leaves from the archer's hands: the sprite's arrow, or the drawn bow if the sprite is missing */
+function arrowStart(){return archerReady?{x:196,y:218}:{x:118,y:318};}
 function velocity(){var a=+$("aAngle").value*Math.PI/180,p=+$("aPower").value;
   return{x:Math.cos(a)*p*.23,y:-Math.sin(a)*p*.23};}
-function drawArcher(){
+function drawWind(t){
+  /* Flag on a pole by the target, it points where the wind blows */
+  var px=targetX-175,base=382,top=base-150,len=Math.abs(aWind)*11+12,dir=aWind>=0?1:-1,wave=aReduce?0:Math.sin(t/180)*4;
+  ctx.strokeStyle="#5b3a1a";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(px,base);ctx.lineTo(px,top);ctx.stroke();
+  ctx.fillStyle="#ffd93d";ctx.strokeStyle="#17365d";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px,top);
+  if(aWind===0){ctx.lineTo(px+8,top+34);ctx.lineTo(px+3,top+34);}
+  else{ctx.lineTo(px+dir*len,top+10+wave);ctx.lineTo(px,top+22);}
+  ctx.closePath();ctx.fill();ctx.stroke();
+  /* Leaves drift with the wind */
+  leaves.forEach(function(l){
+    if(!aReduce&&aWind!==0){l.x+=aWind*.45*l.s;l.y+=Math.sin(t/400+l.r)*.3;
+      if(l.x>890)l.x=-10;if(l.x<-10)l.x=890;}
+    ctx.save();ctx.translate(l.x,l.y);ctx.rotate(l.r+(aReduce?0:t/600*l.s*Math.sign(aWind||1)));
+    ctx.fillStyle=l.s>1?"#3ddc84":"#ffb347";ctx.beginPath();ctx.ellipse(0,0,7,3.5,0,0,7);ctx.fill();ctx.restore();});
+  /* Wind number on the field */
+  ctx.fillStyle="rgba(7,27,58,.8)";ctx.beginPath();ctx.roundRect?ctx.roundRect(px-70,top-58,140,42,21):ctx.rect(px-70,top-58,140,42);ctx.fill();
+  ctx.fillStyle="#fff";ctx.font="900 26px system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(aWind===0?"calm":(aWind>0?"wind \u2192 "+aWind:"\u2190 "+Math.abs(aWind)+" wind"),px,top-37);
+}
+function drawArcher(t){
+  t=t||performance.now();
+  ctx.setTransform(1,0,0,1,0,0);
   ctx.clearRect(0,0,880,440);
+  if(aZoom){var z=aZoom.z,zx=Math.max(440/z,Math.min(880-440/z,aZoom.x)),zy=Math.max(220/z,Math.min(440-220/z,aZoom.y));
+    ctx.setTransform(z,0,0,z,440-zx*z,220-zy*z);}
   if(hillsReady){ctx.drawImage(hillsImg,0,-55,880,550);}
   else{ctx.fillStyle="#0d2d6b";ctx.fillRect(0,0,880,440);}
+  drawWind(t);
   ctx.strokeStyle="#6b4423";ctx.lineWidth=10;ctx.beginPath();
-  ctx.moveTo(748,targetY+58);ctx.lineTo(716,382);ctx.moveTo(748,targetY+58);ctx.lineTo(782,382);ctx.stroke();
+  ctx.moveTo(targetX,targetY+58);ctx.lineTo(targetX-32,382);ctx.moveTo(targetX,targetY+58);ctx.lineTo(targetX+34,382);ctx.stroke();
+  if(golden()&&aArrows>0){ctx.save();ctx.shadowColor="#ffd93d";ctx.shadowBlur=aReduce?24:28+Math.sin(t/200)*10;
+    ctx.fillStyle="#ffd93d";ctx.beginPath();ctx.arc(targetX,targetY,72,0,7);ctx.fill();ctx.restore();}
   [[66,"#ffffff"],[52,"#222"],[38,"#3a86ff"],[25,"#ff5964"],[12,"#ffd93d"]].forEach(function(r){
-    ctx.fillStyle=r[1];ctx.beginPath();ctx.arc(748,targetY,r[0],0,7);ctx.fill();
+    ctx.fillStyle=r[1];ctx.beginPath();ctx.arc(targetX,targetY,r[0],0,7);ctx.fill();
     ctx.strokeStyle="rgba(0,0,0,.25)";ctx.lineWidth=2;ctx.stroke();});
   if(archerReady){ctx.drawImage(archerImg,130,45,585,710,14,157,188,228);}
   else{ctx.strokeStyle="#17365d";ctx.lineWidth=9;ctx.lineCap="round";
@@ -898,47 +946,108 @@ function drawArcher(){
   ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();
   ctx.moveTo(132+Math.cos(-1.15)*58,300+Math.sin(-1.15)*58);
   ctx.lineTo(132+Math.cos(1.15)*58,300+Math.sin(1.15)*58);ctx.stroke();}
+  /* Pull line while dragging: from where the finger started to where it is now, plus the power */
+  if(aPull&&aPull.cur&&aPull.dist>=8){ctx.save();ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=4;ctx.setLineDash([10,8]);
+    ctx.beginPath();ctx.moveTo(aPull.from.x,aPull.from.y);ctx.lineTo(aPull.cur.x,aPull.cur.y);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle="#ffd93d";ctx.strokeStyle="#17365d";ctx.lineWidth=3;ctx.beginPath();ctx.arc(aPull.cur.x,aPull.cur.y,14,0,7);ctx.fill();ctx.stroke();
+    ctx.fillStyle="#fff";ctx.font="900 24px system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="bottom";
+    ctx.fillText("Power "+$("aPower").value,aPull.cur.x,aPull.cur.y-20);ctx.restore();}
+  /* Preview: only the first part of the flight, and it ignores wind, so reading the wind still matters */
   if(!arrow&&aArrows>0){var s=arrowStart(),v=velocity(),x=s.x,y=s.y,vx=v.x,vy=v.y;
-    ctx.fillStyle="#17365d";
-    for(var i=0;i<26;i++){x+=vx;y+=vy;vy+=.22;vx+=aWind*.006;
+    ctx.fillStyle=golden()?"#ffd93d":"#17365d";
+    for(var i=0;i<14;i++){x+=vx;y+=vy;vy+=.22;
       if(i%2===0){ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fill();ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=1.5;ctx.stroke();}}}
-  if(arrow){ctx.strokeStyle="#5b3a1a";ctx.lineWidth=5;ctx.beginPath();
-    ctx.moveTo(arrow.x-arrow.vx*2.2,arrow.y-arrow.vy*2.2);ctx.lineTo(arrow.x,arrow.y);ctx.stroke();
-    ctx.fillStyle="#222";ctx.beginPath();ctx.arc(arrow.x,arrow.y,5,0,7);ctx.fill();}
+  var shaft=arrow||aStuck;
+  if(shaft){ctx.strokeStyle=shaft.gold?"#ffd93d":"#5b3a1a";ctx.lineWidth=5;ctx.beginPath();
+    ctx.moveTo(shaft.x-shaft.vx*2.2,shaft.y-shaft.vy*2.2);ctx.lineTo(shaft.x,shaft.y);ctx.stroke();
+    ctx.fillStyle="#222";ctx.beginPath();ctx.arc(shaft.x,shaft.y,5,0,7);ctx.fill();}
+  ctx.setTransform(1,0,0,1,0,0);
 }
+/* Idle loop: leaves, flag and glow move while the game is on screen */
+function aTick(t){aLoop=null;if(!$("archer").classList.contains("active"))return;
+  if(!arrow)drawArcher(t);aLoop=requestAnimationFrame(aTick);}
+function aStartLoop(){if(aReduce){drawArcher();return;}if(!aLoop)aLoop=requestAnimationFrame(aTick);}
+document.querySelectorAll('[data-open="archer"]').forEach(function(b){b.addEventListener("click",function(){setTimeout(aStartLoop,0);});});
 function syncSliders(){$("aAngleOut").textContent=$("aAngle").value+"\u00B0";
   $("aPowerOut").textContent=$("aPower").value;drawArcher();}
 $("aAngle").addEventListener("input",syncSliders);
 $("aPower").addEventListener("input",syncSliders);
-aShoot.addEventListener("click",function(){if(aBusy||aArrows<=0)return;
-  aBusy=true;aShoot.disabled=true;aShoot.textContent="...";
-  var s=arrowStart(),v=velocity();arrow={x:s.x,y:s.y,vx:v.x,vy:v.y};beep(520,.1,"triangle");
-  (function step(){
-    arrow.x+=arrow.vx;arrow.y+=arrow.vy;arrow.vy+=.22;arrow.vx+=aWind*.006;drawArcher();
-    var d=Math.hypot(arrow.x-748,arrow.y-targetY);
-    if(d<=66||arrow.x>880||arrow.y>392){
+
+/* Drag back to aim. Pull away from where you want the arrow to go. */
+function canvasPoint(e){var r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*880,y:(e.clientY-r.top)/r.height*440};}
+canvas.addEventListener("pointerdown",function(e){if(aBusy||aArrows<=0)return;
+  try{canvas.setPointerCapture(e.pointerId);}catch(err){}
+  aPull={from:canvasPoint(e)};aMessage.textContent="Pull back, then let go.";});
+canvas.addEventListener("pointermove",function(e){if(!aPull)return;var p=canvasPoint(e);
+  var dx=aPull.from.x-p.x,dy=p.y-aPull.from.y,dist=Math.hypot(dx,dy);aPull.dist=dist;aPull.cur=p;
+  if(dist<8){drawArcher();return;}
+  var ang=Math.round(Math.atan2(dy,dx)*180/Math.PI),pow=Math.round(20+Math.min(dist,200)/200*80);
+  $("aAngle").value=Math.max(5,Math.min(70,ang));$("aPower").value=Math.max(20,Math.min(100,pow));syncSliders();});
+function endPull(){if(!aPull)return;var d=aPull.dist||0;aPull=null;
+  if(d>=24)shoot();else{aMessage.textContent="Drag back farther to shoot.";drawArcher();}}
+canvas.addEventListener("pointerup",endPull);
+canvas.addEventListener("pointercancel",function(){aPull=null;drawArcher();});
+
+function zoomTo(x,y,done){
+  if(aReduce){done();return;}
+  var t0=performance.now();
+  (function step(now){var u=Math.min(1,(now-t0)/900),z=u<.35?1+u/.35*.8:u<.7?1.8:1.8-(u-.7)/.3*.8;
+    aZoom={x:x,y:y,z:z};drawArcher(now);
+    if(u<1)requestAnimationFrame(step);else{aZoom=null;drawArcher(now);done();}})(t0);}
+function shoot(){if(aBusy||aArrows<=0)return;
+  aBusy=true;aShoot.disabled=true;aShoot.textContent="...";aStuck=null;
+  var s=arrowStart(),v=velocity(),gold=golden();arrow={x:s.x,y:s.y,vx:v.x,vy:v.y,gold:gold};beep(520,.1,"triangle");
+  var nearest=999;
+  (function step(now){
+    var px=arrow.x,py=arrow.y;
+    arrow.x+=arrow.vx;arrow.y+=arrow.vy;arrow.vy+=.22;arrow.vx+=aWind*.012;
+    /* Score where the arrow crosses the target face, not where it first touches the outer ring */
+    var crossed=px<targetX&&arrow.x>=targetX,d=999;
+    if(crossed){var f=(targetX-px)/(arrow.x-px),cy=py+(arrow.y-py)*f;d=Math.abs(cy-targetY);
+      if(d<=66){arrow.x=targetX;arrow.y=cy;}}
+    nearest=Math.min(nearest,crossed?d:Math.hypot(arrow.x-targetX,arrow.y-targetY));
+    drawArcher(now);
+    if((crossed&&d<=66)||arrow.x>880||arrow.y>392){
+      if(!(crossed&&d<=66))d=999;
       var pts=d<=12?100:d<=25?60:d<=38?30:d<=52?10:d<=66?5:0;
-      aScore+=pts;aArrows--;aRender();
-      aMessage.textContent=pts===100?"BULLSEYE. 100 points.":pts>0?"Hit. +"+pts+" points.":"Missed. Watch the wind and try again.";
+      if(gold)pts*=2;
+      aScore+=pts;aArrows--;aPts.push(pts);aBest=Math.max(aBest,pts);if(d<=12)aBull++;aRender();
+      var hit=d<=66,msg;
+      if(d<=12)msg=gold?"BULLSEYE! Golden arrow, 200 points!":"BULLSEYE! 100 points.";
+      else if(d<=25||(!hit&&nearest<=90))msg=hit?"So close! +"+pts+" points.":"So close! Just missed.";
+      else if(hit)msg="Nice hit! +"+pts+" points.";
+      else msg="Into the hay! Watch the wind flag.";
+      aMessage.textContent=msg;
       beep(pts>=60?1046:pts>0?784:240,.28,"triangle");
       if(navigator.vibrate&&pts>=60)navigator.vibrate([60,40,90]);
-      setTimeout(function(){arrow=null;aBusy=false;
+      aStuck=hit?{x:arrow.x,y:arrow.y,vx:arrow.vx,vy:arrow.vy,gold:gold}:null;
+      var fx=arrow.x,fy=arrow.y;arrow=null;
+      function next(){setTimeout(function(){aBusy=false;
         if(aArrows<=0){aShoot.disabled=true;aShoot.textContent="GAME OVER";
           aMessage.textContent="Final score: "+aScore+" points.";
-          finishGame("archer",aScore,"You scored "+aScore+" points!");}
-        else{aShoot.disabled=false;aShoot.textContent="SHOOT";
-          targetY=130+Math.random()*170;newWind();drawArcher();}
-      },900);
+          $("aEndTotal").textContent=aScore;$("aEndBest").textContent=aBest;$("aEndBulls").textContent=aBull;
+          finishGame("archer",aScore,aBull?"You hit "+aBull+" bullseye"+(aBull>1?"s":"")+"!":"You scored "+aScore+" points!");}
+        else{aShoot.disabled=false;aShoot.textContent="SHOOT";aStuck=null;
+          placeTarget();newWind();
+          if(golden())aMessage.textContent="Golden arrow! Double points. Make it count.";
+          drawArcher();aStartLoop();}
+      },900);}
+      /* Follow zoom on a bullseye or a near miss */
+      if(d<=25||(!hit&&nearest<=90))zoomTo(hit?fx:targetX,hit?fy:targetY,next);else{drawArcher();next();}
       return;
     }
     requestAnimationFrame(step);
-  })();});
-function aReset(){aScore=0;aArrows=5;arrow=null;aBusy=false;
-  targetY=130+Math.random()*170;newWind();aRender();aShoot.disabled=false;aShoot.textContent="SHOOT";
+  })(performance.now());}
+aShoot.addEventListener("click",shoot);
+function aReset(){aScore=0;aArrows=5;arrow=null;aBusy=false;aPts=[];aBull=0;aBest=0;aStuck=null;aZoom=null;aPull=null;
+  placeTarget();newWind();aRender();aShoot.disabled=false;aShoot.textContent="SHOOT";
   hideEnd("archer");
-  aMessage.textContent="Set your angle and power.";drawArcher();}
+  aMessage.textContent="Drag back from the bow and let go. Or use the sliders.";drawArcher();aStartLoop();}
 $("aAgain").addEventListener("click",aReset);
-newWind();aRender();syncSliders();
+if(/[?&]qa=1/.test(location.search))window.__ar={state:function(){return{start:arrowStart(),arrows:aArrows,score:aScore,pts:aPts.slice(),wind:aWind,tx:targetX,ty:targetY,bull:aBull,busy:aBusy,angle:+$("aAngle").value,power:+$("aPower").value};},
+  setWind:function(w){aWind=w;$("aWind").textContent=w===0?"calm":(w>0?"\u2192 "+w:"\u2190 "+Math.abs(w));drawArcher();},
+  setTarget:function(x,y){targetX=x;targetY=y;drawArcher();}};
+newWind();placeTarget();aRender();syncSliders();
 
 /* End panel Play again buttons reuse each game reset */
 document.querySelectorAll("[data-again]").forEach(function(b){
