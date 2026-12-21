@@ -190,6 +190,65 @@
   .confetti{position:absolute;width:9px;height:14px;top:-16px;z-index:5;animation:fall 1.4s ease-in forwards}
   @keyframes fall{to{transform:translateY(430px) rotate(620deg);opacity:0}}
 
+  /* Penalty Kick: Classic or First Person */
+  .pick{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:760px;margin:0 auto}
+  .pick button{position:relative;overflow:hidden;border-radius:26px;border:4px solid rgba(255,255,255,.35);min-height:320px;padding:0;text-align:left;background:#0b2d63;box-shadow:0 12px 26px rgba(0,0,0,.35)}
+  .pick button:active{transform:scale(.98)}
+  .pick button.fp{border-color:#00C99C}
+  .pick .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .pick .classic .bg{object-position:55% 30%}
+  .pick .gk1{position:absolute;left:50%;top:0;width:min(94%,330px);height:auto;transform:translateX(-50%)}
+  .pick .body{position:absolute;left:0;right:0;bottom:0;padding:54px 16px 14px;background:linear-gradient(transparent,rgba(5,20,46,.94) 45%);display:block}
+  .pick .name{display:block;font-size:clamp(22px,5vw,30px)}
+  .pick .line{display:block;font-size:16px;color:#cfeaff;margin:2px 0 6px}
+  .pick .stars{color:#ffd93d;font-size:20px;letter-spacing:2px}.pick .stars .off{color:rgba(255,255,255,.35)}
+  .pick .best{font-size:15px;margin-left:8px}.pick .best b{color:#ffd93d}
+  @media(max-width:560px){.pick{grid-template-columns:1fr;gap:14px}.pick button{min-height:0;height:min(39svh,330px)}.pick .gk1{width:230px;left:66%}}
+
+  /* First Person fills the whole screen */
+  .fp-lock,.fp-lock body{overflow:hidden;overscroll-behavior:none}
+  #fpen{position:fixed;inset:0;z-index:50;background:#061a3c;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+  #fpCanvas{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;box-shadow:none;touch-action:none;cursor:crosshair}
+  #fpen::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .6s;background:radial-gradient(ellipse 75% 46% at 50% 42%,transparent 55%,rgba(2,8,24,.72) 100%)}
+  #fpen.last::after{opacity:1}
+  .fp-top{position:absolute;z-index:3;left:0;right:0;top:0;padding:calc(10px + env(safe-area-inset-top)) 12px 0;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
+  .fp-top>*{pointer-events:auto}
+  .fp-top .back{padding:10px 18px;font-size:17px}
+  .fp-dots{display:flex;gap:5px}
+  .fp-dots i{font-style:normal;font-weight:900;font-size:15px;width:29px;height:29px;border-radius:50%;display:grid;place-items:center;background:rgba(7,27,58,.7);border:2px solid rgba(255,255,255,.45);color:rgba(255,255,255,.75)}
+  .fp-dots i.now{border-color:#ffd93d;color:#ffd93d}.fp-dots i.hit{background:#00C99C;border-color:#fff;color:#04382a}.fp-dots i.miss{background:#ff5964;border-color:#fff;color:#fff}
+  .fp-badge{background:rgba(7,27,58,.75);border:2px solid rgba(255,255,255,.35);border-radius:18px;padding:4px 12px;text-align:center;font-weight:800;font-size:12px;line-height:1.1;min-width:64px;touch-action:none}
+  .fp-badge b{display:block;color:#ffd93d;font-size:24px}
+  .fp-call{position:absolute;z-index:3;left:0;right:0;top:calc(84px + env(safe-area-inset-top));text-align:center;pointer-events:none;opacity:0;padding:0 10px}
+  .fp-call.show{opacity:1;animation:fpPop .32s cubic-bezier(.2,1.5,.4,1)}
+  .fp-call b{display:block;font-size:clamp(40px,12vw,84px);line-height:1;color:#ffd93d;font-weight:900;-webkit-text-stroke:8px #17365d;paint-order:stroke fill;text-shadow:0 5px 0 rgba(7,27,58,.55)}
+  .fp-call span{display:inline-block;margin-top:8px;background:rgba(7,27,58,.86);border-radius:999px;padding:6px 16px;font-weight:900;font-size:clamp(17px,4.4vw,24px)}
+  .fp-call span:empty{display:none}
+  @keyframes fpPop{from{transform:scale(.5)}to{transform:scale(1)}}
+  .fp-controls{position:absolute;z-index:3;left:50%;bottom:0;width:min(100%,560px);transform:translateX(-50%);padding:0 14px calc(14px + env(safe-area-inset-bottom));transition:transform .2s,opacity .2s}
+  #fpen:not([data-phase=aim]) .fp-controls{transform:translate(-50%,40px);opacity:0;visibility:hidden}
+  .fp-controls .power-wrap,.fp-controls .power,.fp-controls .power-labels{pointer-events:none}
+  .fp-controls{pointer-events:none}#fpShoot:enabled{pointer-events:auto}
+  .fp-controls .power-labels{text-shadow:0 2px 3px #04122e,0 0 6px #04122e;color:#fff}.fp-controls .power-labels .sweet{color:#5dffd9;font-size:15px}
+  #fpNeedle{left:0;will-change:transform}
+  #fpShoot{width:100%;min-height:72px;font-size:28px;margin-top:10px;touch-action:manipulation}
+  #fpShoot:disabled{pointer-events:none;opacity:.85;background:#dfe9f5;color:#33506f;font-size:22px;box-shadow:0 6px 0 #9fb2c8}
+  .fp-end{position:absolute;z-index:5;inset:0;display:none;place-items:center;padding:16px;background:rgba(5,20,46,.45)}
+  .fp-end.show{display:grid}
+  .fp-end .end-panel{display:block;width:min(100%,480px);margin:0;background:rgba(9,35,78,.95)}
+  .fp-tunebtn{position:absolute;z-index:4;right:12px;top:calc(84px + env(safe-area-inset-top));min-height:44px;border-radius:14px;padding:6px 14px;background:rgba(7,27,58,.85);border:2px solid #00C99C}
+  .fp-tunebtn[hidden]{display:none}
+  .fp-tune{position:absolute;z-index:6;left:0;right:0;bottom:0;max-height:40%;overflow:auto;display:none;background:rgba(7,27,58,.96);border-top:3px solid #00C99C;border-radius:20px 20px 0 0;padding:12px 14px calc(14px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+  .fp-tune.show{display:block}
+  .fp-tune .row{display:flex;gap:8px;position:sticky;top:-12px;background:#071b3a;padding:8px 0;z-index:1}
+  .fp-tune .row button{min-height:48px;border-radius:14px;padding:6px 14px;font-size:16px;background:#0069AA}.fp-tune .row #fpCopy{background:#00C99C;color:#04382a;flex:1}
+  #fpKnobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:4px 18px}
+  #fpKnobs label{display:grid;grid-template-columns:1fr auto;font-weight:800;font-size:15px}#fpKnobs output{color:#ffd93d}#fpKnobs input{grid-column:1/-1;height:36px}
+  #fpCopyText{width:100%;height:120px}
+  @media(max-height:560px){.fp-call{top:62px}.fp-call b{font-size:36px}
+    .fp-controls{left:auto;right:0;width:min(38%,340px);transform:none;padding-right:calc(14px + env(safe-area-inset-right))}
+    #fpen:not([data-phase=aim]) .fp-controls{transform:translateY(40px)}}
+
   /* Race */
   .track{position:relative;border-radius:22px;overflow:hidden;border:3px solid rgba(255,255,255,.25);background:#0d2d6b url("assets/bg-track.webp") center bottom/auto 160% no-repeat;padding:54px 0 14px;max-width:680px;margin:0 auto;box-shadow:0 18px 40px rgba(0,0,0,.35)}
   .lights{position:absolute;z-index:5;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:10px;background:#111827;padding:8px 14px;border-radius:999px}
@@ -385,7 +444,7 @@
       <button class="head-btn" id="switchBtn">Switch player</button>
     </div>
     <div class="tiles">
-      <button class="tile penalty" data-open="penalty">
+      <button class="tile penalty" data-open="penaltyPick">
         <img class="bg" src="assets/tile-penalty.webp" width="1200" height="800" alt="" decoding="async">
         <span class="body">
           <span class="name">Penalty Kick</span>
@@ -443,6 +502,38 @@
       <div class="end-stats"><span class="pill">Goals <b id="pEndGoals">0</b></span><span class="pill">Points <b id="pEndPoints">0</b></span><span class="pill">Best streak <b id="pEndStreak">0</b></span></div>
       <div class="controls"><button class="primary" data-again="penalty">Play again</button><button class="secondary" data-home>Home</button></div>
     </div>
+  </section>
+
+  <section id="penaltyPick" class="game" aria-label="Pick how to play Penalty Kick">
+    <div class="topbar"><button class="back" data-home>&#8592; Home</button><h2>Penalty Kick</h2></div>
+    <div class="pick">
+      <button class="fp" data-open="fpen">
+        <img class="bg" src="assets/bg-stadium.webp" width="1600" height="1000" alt=""><img class="gk1" src="assets/goalie-ready.webp" width="800" height="800" alt="">
+        <span class="body"><span class="name">First Person</span><span class="line">You take the kick.</span><span class="stars" id="stars-fpen"></span><span class="best" id="best-fpen"></span></span>
+      </button>
+      <button class="classic" data-open="penalty">
+        <img class="bg" src="assets/tile-penalty.webp" width="1200" height="800" alt="">
+        <span class="body"><span class="name">Classic</span><span class="line">5 kicks. Beat the goalie.</span><span class="stars" id="stars-classic"></span><span class="best" id="best-classic"></span></span>
+      </button>
+    </div>
+  </section>
+
+  <section id="fpen" class="game" aria-label="Penalty Kick First Person">
+    <canvas id="fpCanvas" role="img" aria-label="Your view of the goal. Drag to aim. Arrow keys aim too. Space shoots."></canvas>
+    <div class="fp-top"><button class="back" data-home>&#8592; Home</button><div class="fp-dots" id="fpDots" role="img"></div><div class="fp-badge" id="fpBadge"><b id="fpPoints">0</b>points</div></div>
+    <div class="fp-call" id="fpCall" aria-live="polite"></div>
+    <div class="fp-controls" id="fpControls">
+      <div class="power-labels"><span style="left:15%">Weak</span><span style="left:45%">Good</span><span class="sweet" style="left:69%">ROCKET</span><span style="left:84%">Strong</span><span style="left:96%">Over</span></div>
+      <div class="power" id="fpBar"><div class="sweet-box"></div><div class="needle" id="fpNeedle"></div></div>
+      <button class="primary" id="fpShoot" disabled>DRAG TO AIM</button>
+    </div>
+    <div class="fp-end" id="fpEnd"><div class="end-panel">
+      <div class="big-stars" id="fpStars"></div><div class="end-line" id="fpEndLine"></div>
+      <div class="end-stats"><span class="pill">Goals <b id="fpEndGoals">0</b></span><span class="pill">Points <b id="fpEndPoints">0</b></span><span class="pill">Best <b id="fpEndBest">0</b></span></div>
+      <div class="controls"><button class="primary" id="fpAgain">Play again</button><button class="secondary" data-home>Home</button></div>
+    </div></div>
+    <button class="fp-tunebtn" id="fpTuneBtn" hidden>Tune</button>
+    <div class="fp-tune" id="fpTune"><div class="row"><button id="fpCopy">Copy my choices</button><button id="fpTuneReset">Reset</button><button id="fpTuneClose">Close</button></div><textarea id="fpCopyText" hidden readonly aria-label="Your choices"></textarea><div id="fpKnobs"></div></div>
   </section>
 
   <section id="race" class="game" aria-label="Reaction Race">
@@ -527,6 +618,8 @@
     <p class="rules">Hold GAS to go. Hold BRAKE to stop and back up. In the air, GAS tips the nose up and BRAKE tips it down. Keys: arrows or A and D. R restarts.</p>
   </section>
 </main>
+<script src="assets/fp-core.js"></script>
+<script src="assets/fp.js"></script>
 <script>
 (function(){
 "use strict";
@@ -586,12 +679,22 @@ $("soundBtn").addEventListener("click",function(){soundOn=!soundOn;renderSound()
 function showScreen(name){
   $("loginScreen").classList.toggle("active",name==="login");
   $("homeScreen").classList.toggle("active",name==="home");
-  ["penalty","race","archer","hill"].forEach(function(g){$(g).classList.toggle("active",g===name);});
+  ["penaltyPick","penalty","race","archer","hill"].forEach(function(g){$(g).classList.toggle("active",g===name);});
   window.scrollTo(0,0);
   if(name==="archer")drawArcher();
   if(name==="hill")hdOpen();else hdStop();
+  if(name==="fpen")FirstPerson.open();else FirstPerson.close();
+  if(name==="penaltyPick")renderPick();
   if(name==="home")renderHome();
 }
+/* Penalty Kick choice. First Person keeps its own stars and best in p.fp, so Classic scores never move. */
+function fpProg(){return (current&&current.fp)||{best:null,stars:0};}
+function renderPick(){if(!current)return;var a=fpProg(),b=current.best.penalty;
+  $("stars-fpen").innerHTML=starRow(a.stars||0);$("best-fpen").innerHTML="Best <b>"+(a.best===null?"--":+a.best)+"</b>";
+  $("stars-classic").innerHTML=starRow(current.stars.penalty||0);$("best-classic").innerHTML="Best <b>"+(b===null||b===undefined?"--":+b)+"</b>";}
+FirstPerson.mount({starRow:starRow,soundOn:function(){return soundOn;},best:function(){var b=fpProg().best;return b===null?"--":b;},
+  audio:function(){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;beep.ctx=beep.ctx||new AC();return beep.ctx;},
+  save:function(points){if(!current)return;current.fp=FPCore.mergeProgress(current.fp,points);if(!current.guest)saveProfiles();}});
 document.querySelectorAll("[data-open]").forEach(function(b){
   b.addEventListener("click",function(){beep(660,.08,"triangle");showScreen(b.getAttribute("data-open"));});});
 document.querySelectorAll("[data-home]").forEach(function(b){

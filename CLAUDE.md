@@ -29,6 +29,10 @@ Pushing to main deploys live. Prefer a branch and pull request unless Max says s
   stars saved, reload, tap player tile, guest path.
 - Nickname must render as plain text, never HTML.
 - Report what was tested and label anything untested plainly.
+- Penalty Kick First Person: run scripts/check.sh. It plays seeded shootouts and checks saving in a
+  real browser. Do not edit a check to make it pass. scripts/screens.js takes the screenshots,
+  a recording, and frame rate. Rules live in assets/fp-core.js, drawing and sound in assets/fp.js.
+  Add ?tune=1 to the address for the camera sliders.
 
 ## Working loop
 Sarah holds context and QA, Claude builds, Max is the merge point.
