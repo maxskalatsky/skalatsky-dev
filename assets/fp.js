@@ -41,7 +41,7 @@ function sprite(k,px){var i=ART[k];if(!ok(i))return null;var want=px<=300?300:px
 /* ---------- Screen and camera ---------- */
 var W=390,H=844,dpr=1,maxDpr=2,f=800,f0=800,hy=330,back=2.7,eye=1.25,cam={x:0,y:1.25,z:-2.7},look={x:0,y:0},shake=0,zoomK=1,sx0=0,sy0=0;
 function controlsTop(){var r=$("fpControls").getBoundingClientRect();if(!r.height)return H-150;
-  var o=el.getBoundingClientRect();return r.left-o.left>W/2+40?H+12:r.top-o.top;} /* buttons at the side leave the whole height free */
+  var o=el.getBoundingClientRect();return r.left-o.left>W/2+40?H+12:o.height-$("fpControls").offsetHeight;} /* buttons at the side leave the whole height free. Height, not position: they may still be sliding in */
 function resize(){var r=el.getBoundingClientRect();if(!r.width)return;W=r.width;H=r.height;
   dpr=Math.min(maxDpr,window.devicePixelRatio||1);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);layout();bgLayer=null;}
 /* Fit the shot to any screen: goal across the width, ball clear of the buttons. */
