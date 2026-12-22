@@ -32,7 +32,7 @@ var M={ready:null,left:null,right:null,
 var CAMS=["aim","close","side","behind","high","turn","director"],REFS=["none","goalie-ready","goalie-dive-left","goalie-dive-right","goalie-turnaround","bg-stadium","tile-penalty"];
 var now={moment:M.hasOwnProperty(Q.get("moment"))?Q.get("moment"):"ready",t:Q.has("t")?+Q.get("t"):-1,cam:CAMS.indexOf(Q.get("cam"))>=0?Q.get("cam"):"aim",yaw:+Q.get("yaw")||0,ref:REFS.indexOf(Q.get("ref"))>=0?Q.get("ref"):"none"};
 /* The state fp.js would send. After contact this is a simple stand in, not the game's bounce. */
-var W=390,H=844,BALL=175,prev=null,s={events:[],cheer:0,groan:0,clang:0,flash:0,shake:0,held:false,power:69,boardText:"PLAY GAMES",reduce:Q.get("reduce")==="1",aimed:true};
+var W=390,H=844,BALL=215,prev=null,s={events:[],cheer:0,groan:0,clang:0,flash:0,shake:0,held:false,power:69,boardText:"PLAY GAMES",reduce:Q.get("reduce")==="1",aimed:true};
 function state(time,clock){var o=M[now.moment],t=time,hit=o?(o.result==="saved"?o.tK:o.T):9;
   s.now=clock;s.kick=o?o.kick:1;s.last=s.kick===5;s.aim=o?o.aim:{x:0,y:1.15};s.lean=now.moment==="left"?-1:now.moment==="right"?1:0;
   s.phase=!o||t<-.46?"aim":t<0?"runup":t<hit?"flight":"after";s.ph=s.phase==="runup"?t+.46:s.phase==="flight"?t:s.phase==="after"?t-hit:clock;
