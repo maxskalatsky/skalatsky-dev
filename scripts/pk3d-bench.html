@@ -1,0 +1,71 @@
+<!doctype html>
+<!-- Penalty Kick 3D test bench. For builders, not linked from the game. Open it straight from disk.
+     Shows one part on its own, at any moment of a seeded kick, from any side, next to the art it must match.
+     Address: ?parts=keeper&moment=save&t=0.4&cam=side&ref=goalie-ready&ui=0     No parts means the gray box, or mix it in: parts=graybox,director.
+     moment: ready, left, right, goal, top, save, close, post, over, middle, last     t: seconds after the strike
+     cam: aim, close, side, behind, high, turn (add yaw=degrees)     reduce=1 for reduced motion -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Penalty 3D bench</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:600 14px/1.35 system-ui,sans-serif;background:#071b3a;color:#fff;display:flex;gap:14px;padding:14px;align-items:flex-start;flex-wrap:wrap}
+body.bare{padding:0;gap:0}body.bare #ui{display:none}
+#stage{position:relative;width:390px;height:844px;overflow:hidden;background:#0d2350;flex:none}#stage canvas{position:absolute;inset:0;width:100%;height:100%}#stage canvas+canvas{pointer-events:none}
+#ref{width:390px;height:844px;background:#7896aa;display:grid;place-items:center;flex:none;overflow:hidden}#ref img{width:100%}#ref[hidden]{display:none}
+#ui{width:300px;display:grid;gap:10px}#ui label{display:grid;gap:3px}select,input,button{font:inherit;min-height:40px;width:100%}output,#stats{font-variant-numeric:tabular-nums;color:#ffd93d;white-space:pre-line}
+</style></head><body>
+<div id="stage"><canvas id="c"></canvas></div><div id="ref" hidden><img id="refImg" alt=""></div>
+<div id="ui"><label>Moment<select id="moment"></select></label><label>Seconds after the strike <output id="tOut"></output><input id="t" type="range" min="-1" max="2.6" step="0.01"></label>
+<button id="play">Play</button><label>Camera<select id="cam"></select></label><label>Turn <input id="yaw" type="range" min="-180" max="180" step="1"></label>
+<label>Beside this art<select id="refPick"></select></label><label>Screen<select id="size"><option value="390x844">Phone 390x844</option><option value="1280x800">Desktop 1280x800</option></select></label><div id="stats"></div></div>
+<script src="../assets/fp-core.js"></script><script src="../assets/pk3d/engine.js"></script><script src="../assets/pk3d/style.js"></script><script src="../assets/pk3d/view.js"></script>
+<script>
+(function(){
+"use strict";
+var C=window.FPCore,PK=window.PK3D,$=function(i){return document.getElementById(i);},Q=new URLSearchParams(location.search),clamp=C.clamp;
+var names=(Q.get("parts")||"").split(",").filter(function(p){return /^[a-z0-9-]+$/.test(p);}),gray=!names.length||names.indexOf("graybox")>=0;names=names.filter(function(p){return p!=="graybox";});
+/* ---------- Moments: real kicks from the real rules, found by seed so they never change ---------- */
+function find(aim,power,kick,ok){for(var n=1;n<6000;n++){var r=C.rngFrom(n),o=C.decide(aim,power,kick,r()<.5?"l":"r",r);if(ok(o))return o;}throw new Error("no such kick");}
+var M={ready:null,left:null,right:null,
+  goal:find({x:-1.95,y:.4},69,1,function(o){return o.result==="goal"&&o.gap>.5&&o.keeper.dir>0;}),top:find({x:1.95,y:1.92},69,2,function(o){return o.result==="goal"&&o.corner==="top"&&o.gap<.35&&o.keeper.dir>0;}),
+  save:find({x:1.5,y:1.1},69,2,function(o){return o.result==="saved"&&!o.close&&o.keeper.dir>0;}),close:find({x:-1.8,y:1.7},50,3,function(o){return o.close&&o.result==="saved";}),
+  post:find({x:2.45,y:1.2},69,2,function(o){return o.result==="post";}),over:find({x:.5,y:1.8},95,2,function(o){return o.result==="over";}),
+  middle:find({x:0,y:1},69,5,function(o){return o.result==="saved"&&o.keeper.dir===0;}),last:find({x:-1.95,y:1.9},69,5,function(o){return o.result==="goal"&&o.keeper.dir<0;})};
+var CAMS=["aim","close","side","behind","high","turn","director"],REFS=["none","goalie-ready","goalie-dive-left","goalie-dive-right","goalie-turnaround","bg-stadium","tile-penalty"];
+var now={moment:M.hasOwnProperty(Q.get("moment"))?Q.get("moment"):"ready",t:Q.has("t")?+Q.get("t"):-1,cam:CAMS.indexOf(Q.get("cam"))>=0?Q.get("cam"):"aim",yaw:+Q.get("yaw")||0,ref:REFS.indexOf(Q.get("ref"))>=0?Q.get("ref"):"none"};
+/* The state fp.js would send. After contact this is a simple stand in, not the game's bounce. */
+var W=390,H=844,BALL=215,prev=null,s={events:[],cheer:0,groan:0,clang:0,flash:0,shake:0,held:false,power:69,boardText:"PLAY GAMES",reduce:Q.get("reduce")==="1",aimed:true};
+function state(time,clock){var o=M[now.moment],t=time,hit=o?(o.result==="saved"?o.tK:o.T):9;
+  s.now=clock;s.kick=o?o.kick:1;s.last=s.kick===5;s.aim=o?o.aim:{x:0,y:1.15};s.lean=now.moment==="left"?-1:now.moment==="right"?1:0;
+  s.phase=!o||t<-.46?"aim":t<0?"runup":t<hit?"flight":"after";s.ph=s.phase==="runup"?t+.46:s.phase==="flight"?t:s.phase==="after"?t-hit:clock;
+  s.out=s.phase==="aim"?null:o;s.plan=o&&t>=0?o.keeper:null;s.shotT=Math.max(0,t);if(o&&t<0)s.lean=o.lean==="l"?-1:1;
+  s.held=!!o&&o.result==="saved"&&!o.close&&t>=hit;s.net=null;
+  if(!o||t<=0)s.ball={x:0,y:C.R,z:0,spin:0,ax:1,live:false};
+  else{var q=C.ballAt(o,Math.min(t,hit)),a=Math.max(0,t-hit);if(a>0){if(s.held){var k=C.poseCircles(C.keeperPose(o.keeper,t));q={x:(k[0].x+k[1].x)/2,y:(k[0].y+k[1].y)/2,z:C.KZ-.2};}
+      else if(o.result==="goal"){q.z=C.GZ+Math.min(1.3,a*9);q.y=Math.max(C.R,q.y-4.9*a*a);s.net=a>.12?{x:q.x,y:C.ballAt(o,o.T).y,a:.45,t:a-.12}:null;}
+      else if(o.result==="over")q=C.ballAt(o,Math.min(t,hit+.6));else{q.z-=a*2.4;q.y=Math.max(C.R,q.y+a*1.5-4.9*a*a);q.x+=(q.x<0?1:-1)*a*1.4;}}
+    s.ball={x:q.x,y:q.y,z:q.z,spin:t*18,ax:-1,live:a>0};}
+  s.cheer=o&&o.result==="goal"&&t>hit?1:0;s.groan=o&&o.result!=="goal"&&t>hit?1:0;s.clang=o&&o.frame&&t>hit?Math.max(0,1-(t-hit)*1.6):0;s.flash=t>0?Math.max(0,1-t*3):0;
+  if(prev!==null&&o)[["strike",0],["result",hit],["net",o.result==="goal"?hit+.12:99],["glove",o.result==="saved"?hit:99],["post",o.frame?hit:99]].forEach(function(e){if(prev<e[1]&&t>=e[1])s.events.push(e[0]);});prev=t;
+  /* Same aim camera as layout() in fp.js, for a phone with the controls showing */
+  var hy=.4*H,back=2.7,ballY=H-BALL,f=0,eye=1;for(var n=0;n<60;n++){f=Math.min(W,H*.82)*.97*(C.GZ+back)/C.GW;eye=C.R+(ballY-hy)/f*back;if(eye>=.95||back>=5)break;back+=.1;}
+  s.W=W;s.H=H;s.dpr=Math.min(2,window.devicePixelRatio||1);s.cam={x:0,y:clamp(Math.min(eye,1.25),.45,2),z:-back,f:f,ox:0,oy:0,hy:hy};return s;}
+/* ---------- Bench camera, asked before any part's camera ---------- */
+PK.part("bench",{camera:function(st,lens){if(now.cam==="aim"||now.cam==="director")return false;var k=st.plan?C.keeperPose(st.plan,st.shotT):{x:st.lean*.34,y:0},x=k.x*.7,a;
+  if(now.cam==="side"){lens.pos.set(-7.5,1.5,C.GZ-1.5);lens.look.set(x*.4,1.05,C.GZ-.6);lens.fov=34;}
+  else if(now.cam==="behind"){lens.pos.set(1.6,2.1,C.GZ+5.2);lens.look.set(x*.5,.95,C.GZ-1);lens.fov=42;lens.flipSun=true;}
+  else if(now.cam==="high"){lens.pos.set(-4,5.5,C.GZ-8);lens.look.set(0,.8,C.GZ);lens.fov=40;}
+  else{a=now.cam==="turn"?now.yaw*Math.PI/180:0;lens.pos.set(x+Math.sin(a)*4.6,1.25,C.KZ-Math.cos(a)*4.6);lens.look.set(x,1,C.KZ);lens.fov=46;}
+  if(W<H)lens.fov=Math.min(80,lens.fov*1.55);return true;}});
+function go(){if(gray)PK.grayBox();var v=PK.create({canvas:$("c"),reduce:s.reduce,tune:{},bare:true,onLost:function(){console.error("3D picture lost");}});
+  function opts(id,list,val,set){$(id).innerHTML=list.map(function(n){return"<option>"+n+"</option>";}).join("");$(id).value=val;$(id).onchange=function(){set(this.value);};}
+  opts("moment",Object.keys(M),now.moment,function(x){now.moment=x;prev=null;});opts("cam",CAMS,now.cam,function(x){now.cam=x;});opts("refPick",REFS,now.ref,ref);$("t").value=now.t;$("yaw").value=now.yaw;
+  $("t").oninput=function(){now.t=+this.value;run=false;};$("yaw").oninput=function(){now.yaw=+this.value;$("cam").value=now.cam="turn";};$("size").onchange=function(){size.apply(null,this.value.split("x").map(Number));};
+  function ref(x){now.ref=x;$("ref").hidden=x==="none";if(x!=="none")$("refImg").src="../assets/"+x+".webp";}ref(now.ref);
+  function size(w,h){W=w;H=h;$("stage").style.width=w+"px";$("stage").style.height=h+"px";}if(Q.get("ui")==="0"){document.body.classList.add("bare");size(innerWidth,innerHeight);$("ref").hidden=true;}
+  var run=false,last=0,ms=0;$("play").onclick=function(){run=true;now.t=-.6;prev=null;};
+  requestAnimationFrame(function f(time){requestAnimationFrame(f);var dt=Math.min(.05,(time-last)/1000);last=time;if(run){now.t+=dt;$("t").value=now.t;if(now.t>2.6)run=false;}
+    var a=performance.now();v.frame(state(now.t,time/1000),dt);s.events.length=0;ms+=(performance.now()-a-ms)*.08;$("tOut").textContent=now.t.toFixed(2);
+    var q=v.stats();$("stats").textContent="triangles "+q.triangles+" of 80000\ndraw calls "+q.calls+" of 60\nscript "+ms.toFixed(1)+" ms a frame\nparts: "+q.parts.join(", ")+"\nowns: "+q.owns.join(", ");});
+  window.__bench={now:now,view:v,state:s,go:function(m,t,c){now.moment=m;now.t=t;if(c)now.cam=c;prev=null;run=false;}};document.body.setAttribute("data-ready","1");}
+(function next(i){if(i>=names.length)return go();var e=document.createElement("script");e.src="../assets/pk3d/"+names[i]+".js";e.onload=function(){next(i+1);};e.onerror=function(){$("stats").textContent="No file assets/pk3d/"+names[i]+".js";};document.head.appendChild(e);})(0);
+})();
+</script></body></html>

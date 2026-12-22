@@ -7,6 +7,7 @@ Pushing to main deploys live. Prefer a branch and pull request unless Max says s
 
 ## Hard rules
 - index.html plus local assets in assets/. No external requests, fonts, scripts, or trackers. Chosen Gemini artwork is used exactly, never redrawn or substituted.
+  Penalty Kick may use 3D versions of the Gemini keeper and stadium, matched to the originals and approved by Max.
 - No personal details in the site or repo: no child name, photo, team, school, or location.
 - Login is a profile picker only: avatar plus optional nickname, guest play allowed.
   No email, no password, no PIN, no accounts. Profiles, stars, and best scores

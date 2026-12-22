@@ -1,11 +1,11 @@
 /* Penalty Kick First Person: drawing, camera, touch and sound.
-   Own small projection on a 2D canvas, so there is no 3D engine to download.
+   Own small projection on a 2D canvas. A 3D picture can sit on top of it, see "3D picture" below and assets/pk3d/view.js.
    The rules live in fp-core.js. index.html passes in the player, saving and the sound switch. */
 (function(){
 "use strict";
 var C=window.FPCore,$=function(id){return document.getElementById(id);};
 var clamp=C.clamp,lerp=C.lerp,GZ=C.GZ,HW=C.HW,GH=C.GH,R=C.R,TAU=Math.PI*2;
-var host=null,el=$("fpen"),cv=$("fpCanvas"),g=cv.getContext("2d",{alpha:false});
+var host=null,el=$("fpen"),cv=$("fpCanvas"),g0=cv.getContext("2d",{alpha:false}),g=g0;
 var QA=/[?&]qa=1/.test(location.search),reduce=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
 
 /* ---------- Taste calls. Every guess is a slider in the tuning panel. ---------- */
@@ -41,9 +41,11 @@ function sprite(k,px){var i=ART[k];if(!ok(i))return null;var want=px<=300?300:px
 /* ---------- Screen and camera ---------- */
 var W=390,H=844,dpr=1,maxDpr=2,f=800,f0=800,hy=330,back=2.7,eye=1.25,cam={x:0,y:1.25,z:-2.7},look={x:0,y:0},shake=0,zoomK=1,sx0=0,sy0=0;
 function controlsTop(){var r=$("fpControls").getBoundingClientRect();if(!r.height)return H-150;
-  var o=el.getBoundingClientRect();return r.left-o.left>W/2+40?H+12:r.top-o.top;} /* buttons at the side leave the whole height free */
+  var o=el.getBoundingClientRect();return r.left-o.left>W/2+40?H+12:o.height-$("fpControls").offsetHeight;} /* buttons at the side leave the whole height free. Height, not position: they may still be sliding in */
 function resize(){var r=el.getBoundingClientRect();if(!r.width)return;W=r.width;H=r.height;
-  dpr=Math.min(maxDpr,window.devicePixelRatio||1);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);layout();bgLayer=null;}
+  sharp();layout();bgLayer=null;}
+/* Pixel sizes only. Never moves the camera, so the 3D picture arriving or dropping pixels cannot nudge the goal. */
+function sharp(){dpr=Math.min(maxDpr,window.devicePixelRatio||1);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);if(over){over.width=cv.width;over.height=cv.height;}}
 /* Fit the shot to any screen: goal across the width, ball clear of the buttons. */
 function layout(){hy=T.horizon*H;var ballY=controlsTop()-64;back=T.camBack;
   for(var n=0;n<60;n++){f0=Math.min(W,H*.82)*T.zoom*(GZ+back)/C.GW;eye=R+(ballY-hy)/f0*back;
@@ -60,10 +62,10 @@ var game=null,phase="off",ph=0,now=0,scale=1,qaSpeed=1,aim=null,aimed=false,powe
     trail=[],bits=[],puffs=[],flash=0,cheer=0,groan=0,leanNow=0,saved=false,dots=[],fade=0,boardText="PLAY GAMES",blink=0,kpHold=false,clang=0;
 function setPhase(p){phase=p;ph=0;el.setAttribute("data-phase",p);}
 
-function start(){game=C.createShootout(QA&&seedNext!==null?seedNext:undefined);seedNext=null;dots=[];$("fpEnd").classList.remove("show");
+function start(){if(view3)view3.reset();game=C.createShootout(QA&&seedNext!==null?seedNext:undefined);seedNext=null;dots=[];$("fpEnd").classList.remove("show");
   boardText="PLAY GAMES";cheer=groan=0;trail=[];bits=[];puffs=[];hud();newKick(true);}
 var seedNext=null;
-function newKick(first){out=null;bits=[];cheer=0;groan=0;plan=null;saved=false;kpHold=false;bulge=null;trail=[];aim={x:0,y:GH*.5};aimed=false;needleT=0;power=0;shotT=0;after=0;clang=0;
+function newKick(first){if(tooSlow)drop3D("slow");use3D();emit("newkick");out=null;bits=[];cheer=0;groan=0;plan=null;saved=false;kpHold=false;bulge=null;trail=[];aim={x:0,y:GH*.5};aimed=false;needleT=0;power=0;shotT=0;after=0;clang=0;
   ball={x:0,y:R,z:0,vx:0,vy:0,vz:0,spin:0,ax:1,live:false};zoomK=1;look.x=look.y=0;layout();
   cam.x=0;cam.y=eye+(reduce?0:.12);cam.z=-back-(reduce?0:first?2.2:1.1);
   var last=game.kick===5;el.classList.toggle("last",last);
@@ -82,7 +84,7 @@ function say(big,line,ms){var c=$("fpCall");c.innerHTML="<b></b><span></span>";c
 function setAim(x,y){if(phase!=="aim")return;aim.x=clamp(x,-C.AIM.x,C.AIM.x);aim.y=clamp(y,C.AIM.y0,C.AIM.y1);
   if(!aimed){aimed=true;needleT=0;$("fpShoot").disabled=false;$("fpShoot").textContent="SHOOT";$("fpCall").classList.remove("show");}}
 var drag=null;
-cv.addEventListener("pointerdown",function(e){if(phase!=="aim"||drag||e.button>0)return;e.preventDefault();wake();
+cv.addEventListener("pointerdown",function(e){if(phase==="replay"){e.preventDefault();skipReplay();return;}if(phase!=="aim"||drag||e.button>0)return;e.preventDefault();wake();
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,moved:false};try{cv.setPointerCapture(e.pointerId);}catch(err){}});
 cv.addEventListener("pointermove",function(e){if(!drag||e.pointerId!==drag.id)return;
   if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<7)return;
@@ -97,6 +99,7 @@ cv.addEventListener("contextmenu",function(e){e.preventDefault();});
 var keys={};
 document.addEventListener("keydown",function(e){if(!el.classList.contains("active")||/INPUT|TEXTAREA/.test(e.target.tagName))return;
   if(/^Arrow/.test(e.key)){keys[e.key]=true;e.preventDefault();if(phase==="aim")setAim(aim.x,aim.y);}
+  else if((e.key===" "||e.key==="Enter")&&phase==="replay"&&e.target.tagName!=="BUTTON"){e.preventDefault();skipReplay();}
   else if(e.key===" "&&phase==="aim"&&e.target.tagName!=="BUTTON"){e.preventDefault();shoot();}});
 document.addEventListener("keyup",function(e){delete keys[e.key];});
 $("fpShoot").addEventListener("click",function(){shoot();});
@@ -126,7 +129,9 @@ function sim(dt){ph+=dt;now+=dt;
     if(!reduce){cam.z=lerp(-back,-back*.66,u*u*(3-2*u));cam.y=eye*lerp(1,.93,u)+Math.abs(Math.sin(u*Math.PI*3))*.05;cam.x=Math.sin(u*Math.PI*3)*.03;look.x*=1-dt*2;look.y=Math.max(0,P(0,R,0).y+look.y-sy0-H*.77)*u*u;}
     if(ph>=T.runup)strikeNow();}
   else if(phase==="flight"||phase==="after"){shotT+=dt;moveBall(dt);chase(dt);
-    if(phase==="after"&&ph>T.hold+(out.kick===5?.5:0)){setPhase("cut");}}
+    if(phase==="after"&&ph>T.hold+(out.kick===5?.5:0)){
+      if(view3&&!reduce&&replayWorthy(out)&&view3.wantsReplay(state3())){$("fpCall").classList.remove("show");setPhase("replay");}else setPhase("cut");}}
+  else if(phase==="replay"){if(!view3||ph>12||view3.replayOver(state3()))setPhase("cut");}
   else if(phase==="cut"){chase(dt);fade=Math.min(1,ph/.16);if(ph>=.18){if(game.done)finish();else newKick(false);}}
   if(phase==="aim"||phase==="runup"||phase==="end")fade=Math.max(0,fade-dt*5);
   var want=(phase==="aim"||phase==="runup")&&game?(game.done||phase==="runup"?(out?out.lean:game.lean):game.lean)==="l"?-1:1:0;
@@ -137,26 +142,26 @@ function sim(dt){ph+=dt;now+=dt;
   trail.forEach(function(q){q.t+=dt;});trail=trail.filter(function(q){return q.t<.34;});}
 var frozen=false,beat=0,barW=300,met=false;
 
-function strikeNow(){setPhase("flight");shotT=0;stepN=0;met=false;ball.live=false;hitstop=reduce?0:.05;
+function strikeNow(){setPhase("flight");emit("strike");shotT=0;stepN=0;met=false;ball.live=false;hitstop=reduce?0:.05;
   var rk=out.zone==="rocket";shake=reduce?0:(rk?1:out.zone==="weak"?.25:.65)*T.shake;flash=rk?1:.4;plan=out.keeper;
   boot(rk?1:out.zone==="weak"?.45:.8);if(navigator.vibrate)navigator.vibrate(rk?45:25);
   ball.ax=out.zone==="weak"?1:-1;
   if(!reduce)for(var i=0;i<14;i++)puffs.push({x:(Math.random()-.5)*.3,y:.03,z:-.05,vx:(Math.random()-.5)*2,vy:1+Math.random()*1.6,vz:Math.random()*1.5-.4,t:0});}
 
 function netDepth(y){return lerp(1.7,.95,clamp(y/GH,0,1));}
-function hitNet(x,y,power){bulge={x:x,y:y,t:0,a:clamp(power,.12,.6)};netSound(power);}
-function result(){var r=out.result;setPhase("after");dots.push(r==="goal"?"hit":"miss");hud();say(out.call,out.msg,0);
+function hitNet(x,y,power){emit("net");bulge={x:x,y:y,t:0,a:clamp(power,.12,.6)};netSound(power);}
+function result(){var r=out.result;setPhase("after");emit("result");dots.push(r==="goal"?"hit":"miss");hud();say(out.call,out.msg,0);
   if(navigator.vibrate)navigator.vibrate(r==="goal"?[60,40,90]:30);
   if(r==="goal"){cheer=out.kick===5||out.worth===3?1.3:1;boardText="GOAL!";roar(cheer);amb(1);if(!reduce)burst(out.worth===3||out.kick===5?130:70);}
   else{groan=1.3;cheer=0;boardText=r==="saved"?"SAVED!":"SO CLOSE!";ooh(r==="post"?1.2:.9);amb(.7);}}
 function moveBall(dt){
   if(!ball.live){var t=Math.min(shotT,out.T),q=C.ballAt(out,t);
     ball.x=q.x;ball.y=q.y;ball.z=q.z;ball.spin+=dt*(out.zone==="rocket"?20:12);dropTrail();
-    if(out.result==="saved"&&shotT>=out.tK){release();met=true;gloves();
+    if(out.result==="saved"&&shotT>=out.tK){release();met=true;gloves();emit("glove");
       if(!out.close&&out.zone!=="strong"){kpHold=true;}else{ball.vz=-.4-Math.random()*.4;ball.vx=(ball.x<0?-1:1)*(1.3+Math.random()*.8);ball.vy=1.5+Math.random();}
       result();}
     else if(shotT>=out.T){release();met=true;
-      if(out.frame&&out.result!=="over"){post();clang=1;shake=Math.max(shake,reduce?0:.5*T.shake);
+      if(out.frame&&out.result!=="over"){post();clang=1;emit("post");shake=Math.max(shake,reduce?0:.5*T.shake);
         if(out.result==="post"){if(out.frame==="bar"){ball.vy=out.ty>GH?3.4:-2.5;ball.vz*=out.ty>GH?.35:-.07;}else{ball.vx=(out.tx<0?1:-1)*(Math.abs(out.tx)>HW+C.POST?-3:2.6);ball.vz*=Math.abs(out.tx)>HW+C.POST?.5:-.07;}}
         else{if(out.frame==="bar")ball.vy=-2.5;else ball.vx=(out.tx<0?1:-1)*2.2;ball.vz*=.8;}}
       result();}
@@ -164,7 +169,7 @@ function moveBall(dt){
   if(kpHold){var c=holdPoint();ball.x+=(c.x-ball.x)*Math.min(1,dt*14);ball.y+=(c.y-ball.y)*Math.min(1,dt*14);ball.z=C.KZ-.2;return;}
   /* After the result: simple bounce so the ball ends up somewhere believable */
   var n=3,h=dt/n;while(n--){ball.vy-=9.8*h;ball.x+=ball.vx*h;ball.y+=ball.vy*h;ball.z+=ball.vz*h;ball.spin+=h*Math.min(16,Math.hypot(ball.vx,ball.vz)*3);
-    if(ball.y<R){ball.y=R;if(ball.vy<-1)thud(Math.min(1,-ball.vy/6));ball.vy=ball.vy<-.6?-ball.vy*.5:0;ball.vx*=.86;ball.vz*=.86;}
+    if(ball.y<R){ball.y=R;if(ball.vy<-1)emit("bounce");if(ball.vy<-1)thud(Math.min(1,-ball.vy/6));ball.vy=ball.vy<-.6?-ball.vy*.5:0;ball.vx*=.86;ball.vz*=.86;}
     if(out.result==="goal"&&ball.z>GZ){var d=netDepth(ball.y)+.12;
       if(ball.z-GZ>d){if(!bulge)hitNet(ball.x,ball.y,Math.abs(ball.vz)*.035);ball.z=GZ+d;if(ball.vz>1){ball.vx*=.25;ball.vy*=.4;}ball.vz=.1;}
       if(Math.abs(ball.x)>HW-R){ball.x=(ball.x<0?-1:1)*(HW-R);ball.vx*=-.3;}
@@ -341,31 +346,70 @@ function drawBoot(){var t=phase==="runup"?ph-T.runup:phase==="flight"?shotT+.000
   g.fillStyle="#17365d";g.beginPath();g.ellipse(1,4,22,14,0,0,TAU);g.fill();g.strokeStyle="#10233f";g.lineWidth=4;g.stroke();g.restore();}
 function drawBits(){bits.forEach(function(b){if(b.z-cam.z<1.1)return;var p=P(b.x,b.y,b.z),w=.075*p.s,h=w*1.5*Math.abs(Math.cos(b.t*7+b.p));if(p.x<-w||p.x>W+w)return;g.fillStyle=b.c;g.fillRect(p.x-w/2,p.y-h/2,w,Math.max(1,h));});
   g.fillStyle="#2f7a34";puffs.forEach(function(q){if(q.z-cam.z<.3)return;var p=P(q.x,q.y,q.z),w=.03*p.s;g.fillRect(p.x-w/2,p.y-w/2,w,w*1.4);});}
-function render(){g.setTransform(dpr,0,0,dpr,0,0);f=f0*zoomK;
+function own(l){return !!view3&&view3.owns(l);}
+function render(){f=f0*zoomK;
   sx0=shake>0?Math.sin(now*83)*9*shake:0;sy0=shake>0?Math.cos(now*97)*7*shake:0;
   if(phase==="off"||!game)return;
-  drawPitch();drawBackdrop();drawFans();drawBoards();
-  var inNet=ball.z>GZ+.05,behindKeeper=ball.z>C.KZ+.02;
-  if(inNet&&out&&out.result!=="goal")drawBall();
-  drawNet();if(inNet&&out&&out.result==="goal")drawBall();
-  if(!inNet&&behindKeeper)drawBall();
-  if(cam.z<GZ-.3)drawFrame();drawZones();drawKeeper();if(!behindKeeper)drawBall();
-  drawAim();drawBits();drawBoot();
+  var free=false;if(view3){try{view3.frame(state3(),drawDt);}catch(e){broke3D(e);}drawDt=0;events.length=0;if(view3)free=view3.freeCamera();}
+  /* Behind the 3D picture */
+  g=g0;g.setTransform(dpr,0,0,dpr,0,0);
+  if(free){if(!own("stadium")){g.fillStyle="#0d2350";g.fillRect(0,0,W,H);}}
+  else{if(!own("pitch"))drawPitch();if(!own("stadium")){drawBackdrop();drawFans();drawBoards();}}
+  /* In front of it. Without 3D this is the same canvas, so the drawing order is the same as always. */
+  if(view3){g=over.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);}
+  if(!free){
+    var inNet=ball.z>GZ+.05,behindKeeper=ball.z>C.KZ+.02,b2=!own("ball"),g2=!own("goal");
+    if(b2&&inNet&&out&&out.result!=="goal")drawBall();
+    if(g2)drawNet();if(b2&&inNet&&out&&out.result==="goal")drawBall();
+    if(b2&&!inNet&&behindKeeper)drawBall();
+    if(g2&&cam.z<GZ-.3)drawFrame();drawZones();if(!own("keeper"))drawKeeper();if(b2&&!behindKeeper)drawBall();
+    drawAim();if(!own("bits"))drawBits();if(!own("boot"))drawBoot();}
   if(fade>0){g.fillStyle="rgba(5,20,46,"+fade+")";g.fillRect(0,0,W,H);}}
+
+/* ---------- 3D picture ----------
+   Only with ?view=3d in the address while it is being built. The rules, aim, words, saving and sound do not change.
+   ?parts=keeper,ball picks the part files to load from assets/pk3d. No parts means the gray box.
+   graybox can be mixed in too: ?parts=graybox,director
+   If the engine cannot load, cannot start, stops or is too slow, the 2D picture carries on and the shootout is safe. */
+var view3=null,over=null,gl3=null,ready3=false,tooSlow=false,slow3=0,why2D="off",events=[],drawDt=0,box3={};
+var WANT3=/[?&]view=3d(&|$)/.test(location.search),PARTS3=((/[?&]parts=([a-z0-9,-]+)/.exec(location.search)||[])[1]||"").split(",").filter(function(p){return /^[a-z0-9-]+$/.test(p);});
+function emit(n){if(view3&&events.length<40)events.push(n);}
+/* Replays: goals, close saves and the last kick */
+function replayWorthy(o){return o.result==="goal"||(o.result==="saved"&&o.close)||o.kick===5;}
+function skipReplay(){if(view3)view3.skip();setPhase("cut");}
+function load3D(){var gray=!PARTS3.length||PARTS3.indexOf("graybox")>=0,list=["engine","style","view"].concat(PARTS3.filter(function(p){return p!=="graybox";})),i=0;why2D="loading";
+  (function next(){if(i>=list.length){try{if(gray)window.PK3D.grayBox();ready3=true;if(phase==="aim")use3D();}catch(e){broke3D(e);}return;}
+    var s=document.createElement("script");s.src="assets/pk3d/"+list[i++]+".js";s.onload=next;s.onerror=function(){why2D="could not load "+s.getAttribute("src");};document.head.appendChild(s);})();}
+function layer(){var c=document.createElement("canvas");c.setAttribute("aria-hidden","true");c.style.cssText="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border:0;border-radius:0;background:none;box-shadow:none";return c;}
+function use3D(){if(view3||!ready3||!W)return;
+  try{gl3=layer();over=layer();cv.after(gl3,over);view3=window.PK3D.create({canvas:gl3,reduce:reduce,tune:T,onLost:function(){drop3D("lost");}});why2D="";sharp();}
+  catch(e){broke3D(e);}}
+/* A bug or a missing feature in the 3D picture never stops the kick. It is logged so the checks can see it. */
+function broke3D(e){console.error("3D picture stopped: "+(e&&e.message));drop3D("stopped");}
+function drop3D(why){var v=view3;view3=null;ready3=false;tooSlow=false;why2D=why;if(v)try{v.dispose();}catch(e){}if(gl3)gl3.remove();if(over)over.remove();gl3=over=null;g=g0;events.length=0;}
+/* What a part may read. A fresh copy of the moving bits each frame, so no part can change the game. */
+function state3(){var s=box3,c=s.cam=s.cam||{},b=s.ball=s.ball||{},a=s.aim=s.aim||{};
+  s.phase=phase;s.ph=ph;s.now=now;s.kick=out?out.kick:game.kick;s.last=s.kick===5;s.shotT=shotT;s.out=out&&Object.freeze(out);s.plan=plan&&Object.freeze(plan);s.lean=leanNow;
+  b.x=ball.x;b.y=ball.y;b.z=ball.z;b.spin=ball.spin;b.ax=ball.ax;b.live=ball.live;s.held=kpHold;a.x=aim.x;a.y=aim.y;s.aimed=aimed;s.power=power;
+  s.net=bulge?{x:bulge.x,y:bulge.y,a:bulge.a,t:bulge.t}:null;s.cheer=cheer;s.groan=groan;s.clang=clang;s.flash=flash;s.shake=shake;s.boardText=boardText;s.reduce=reduce;s.events=events;
+  s.W=W;s.H=H;s.dpr=dpr;c.x=cam.x;c.y=cam.y;c.z=cam.z;c.f=f;c.ox=sx0-look.x;c.oy=sy0-look.y;c.hy=hy;return s;}
+if(WANT3)load3D();
 
 /* ---------- Loop ---------- */
 var raf=null,last=0,slowFrames=0,frames=0,fpsT=0,fps=0,worst=0;
 function loop(t){raf=requestAnimationFrame(loop);var real=(t-last)/1000;last=t;if(real<=0)return;
   frames++;fpsT+=real;if(real>worst&&frames>2)worst=real;if(fpsT>=1){fps=frames/fpsT;frames=0;fpsT=0;
     /* Slow device: draw fewer pixels before anything else gives */
-    if(fps<48){if(++slowFrames>=2&&maxDpr>1){maxDpr=maxDpr>1.5?1.5:1;slowFrames=0;resize();}}else slowFrames=0;}
+    if(fps<48){if(++slowFrames>=2&&maxDpr>1){maxDpr=maxDpr>1.5?1.5:1;slowFrames=0;if(view3)sharp();else resize();}}else slowFrames=0;
+    /* Still under 24 for four seconds at the lowest setting: go back to 2D at the next kick */
+    if(view3&&!QA){slow3=fps<24&&maxDpr===1?slow3+1:0;if(slow3>=4){tooSlow=true;slow3=0;}}}
   var dt=Math.min(.05,real)*qaSpeed;
   if(hitstop>0){hitstop-=dt;render();return;}
   scale=1;if(phase==="flight"&&!reduce&&shotT>out.T*.62)scale=T.slow;else if(phase==="after"&&ph<.22&&!reduce)scale=lerp(T.slow,1,ph/.22);
-  dt*=scale;if(bulge)bulge.t+=dt;if(clang>0)clang=Math.max(0,clang-dt*1.6);
+  dt*=scale;drawDt+=dt;if(bulge)bulge.t+=dt;if(clang>0)clang=Math.max(0,clang-dt*1.6);
   while(dt>0){var d=Math.min(dt,.02);sim(d);dt-=d;}
   render();}
-function finish(){setPhase("end");fade=1;ball={x:0,y:R,z:0,spin:0,ax:1,live:false};plan=null;cam.x=0;cam.y=eye;cam.z=-back;look.x=look.y=0;zoomK=1;aim={x:0,y:1};
+function finish(){setPhase("end");emit("end");fade=1;ball={x:0,y:R,z:0,spin:0,ax:1,live:false};plan=null;cam.x=0;cam.y=eye;cam.z=-back;look.x=look.y=0;zoomK=1;aim={x:0,y:1};
   var won=game.goals>=3;$("fpStars").innerHTML=host.starRow(game.stars());$("fpEndLine").textContent=won?"You won the shootout!":"Good try. Read the goalie and go again!";
   $("fpEndGoals").textContent=game.goals+" / 5";$("fpEndPoints").textContent=game.points;$("fpEndBest").textContent=host.best();
   $("fpCall").classList.remove("show");$("fpEnd").classList.add("show");$("fpAgain").focus({preventScroll:true});
@@ -435,7 +479,8 @@ function close(){if(!el.classList.contains("active"))return;el.classList.remove(
 window.addEventListener("resize",function(){if(el.classList.contains("active")){resize();barW=$("fpBar").clientWidth-8;}});
 document.addEventListener("visibilitychange",function(){if(!el.classList.contains("active"))return;if(document.hidden)hush();else{last=performance.now();amb(.6);}});
 window.FirstPerson={mount:function(h){host=h;},open:open,close:close};
-if(QA)window.__fp={state:function(){return{phase:phase,ph:ph,kick:game&&game.kick,points:game&&game.points,goals:game&&game.goals,done:!!(game&&game.done),lean:game&&game.lean,out:out,ball:{x:ball.x,y:ball.y,z:ball.z},cam:{x:cam.x,y:cam.y,z:cam.z},shotT:shotT,power:power,aim:aim,eye:eye,back:back,dpr:dpr,fps:fps,worst:worst,bulge:!!bulge};},
+if(QA)window.__fp={state:function(){return{phase:phase,ph:ph,kick:game&&game.kick,points:game&&game.points,goals:game&&game.goals,done:!!(game&&game.done),lean:game&&game.lean,out:out,ball:{x:ball.x,y:ball.y,z:ball.z},cam:{x:cam.x,y:cam.y,z:cam.z},shotT:shotT,power:power,aim:aim,eye:eye,back:back,dpr:dpr,fps:fps,worst:worst,bulge:!!bulge,view:view3?"3d":"2d",why2D:why2D};},
+  view:function(){return view3;},drop3D:drop3D,
   seed:function(n){seedNext=n;},speed:function(n){qaSpeed=n;},setPower:function(v){frozen=v!==null;if(v!==null)power=v;},setAim:setAim,tune:T,
   force:function(fn){var s=game.strike;game.strike=function(a,p){for(var i=0;i<4000;i++){var o=C.decide(a,p,game.kick,game.lean,Math.random);if(fn(o))break;}
     game.strike=s;if(o.result==="goal"){game.goals++;game.points+=o.worth;}game.log.push(o);game.kick++;if(game.kick>5)game.done=true;return o;};},
