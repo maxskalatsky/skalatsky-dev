@@ -15,7 +15,7 @@ Pushing to main deploys live. Prefer a branch and pull request unless Max says s
 - No em dashes in copy or comments. Plain words a kid can read.
 
 ## Design for 8-10 year olds
-- Home is three huge game tiles. The whole tile is the button.
+- Home is four huge game tiles. The whole tile is the button.
 - Tap targets 56px and up. No hover-only controls. No menus to hunt through.
 - One short line per game. Big back-to-home button in every game.
 - End of game: stars (1 to 3), Play again, Home. Stars show on the tile.
