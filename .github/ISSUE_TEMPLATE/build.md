@@ -19,6 +19,7 @@ Files, links, screenshots, prior PRs, exact artwork. Context travels with the ta
 
 ## Acceptance criteria
 What done looks like, how it will be measured, what could look fine and still be wrong.
+Measurable target where performance matters: CI seconds, page bytes, frame rate, search milliseconds, file size. State target number, or state none needed. Iterate until hit, checks verify, no quality trade to hit number.
 
 ## Checks
 scripts/check.sh output, bounded break-it pass report, screenshots, untested items labeled.
