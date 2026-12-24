@@ -50,3 +50,6 @@ Keep changes small, one game at a time unless Max asks otherwise.
 - Report blockers in the issue or PR thread. Do not wait for Max to notice.
 - Sarah QAs independently in PR comments. Fix findings. Do not edit checks to make them pass.
 - Slack is not the bus. Do not expect tasking there.
+- Before PR, run scripts/check.sh, then spend a bounded pass trying to break the changed path: double submit or double tap, reload mid-flow, empty and huge input, back button, repeat the same action twice.
+- Report defects found and fixed in that pass, or state none found. Sarah QA and Max UAT still follow, this pass does not replace them.
+- Do not edit checks to make them pass. A feature existing in file is not done.
