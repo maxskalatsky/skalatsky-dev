@@ -41,3 +41,12 @@ Pushing to main deploys live. Prefer a branch and pull request unless Max says s
 ## Working loop
 Sarah holds context and QA, Claude builds, Max is the merge point.
 Keep changes small, one game at a time unless Max asks otherwise.
+
+## Working loop: GitHub is the bus
+- Sarah is chief of staff: sequencing, spec, acceptance criteria, gates, independent QA. Max is direction, taste, and merge approval.
+- GitHub issue is the brief. Build from the issue, not chat memory. Standing rules live in this repo because fresh sessions start blank.
+- Claude decomposes inside the task: subagents, parallel chunks, and file ownership are Claude's call within the issue boundaries.
+- Branch plus pull request only. No merge, no push to main, no publish. Max approves merge in GitHub.
+- Report blockers in the issue or PR thread. Do not wait for Max to notice.
+- Sarah QAs independently in PR comments. Fix findings. Do not edit checks to make them pass.
+- Slack is not the bus. Do not expect tasking there.
