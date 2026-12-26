@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" data-base="../">
+<head>
+<meta charset="utf-8">
+<title>Build a Box | Fredrikson Farm</title>
+<meta name="description" content="Pick four, six or eight tubs of farmstead chèvre.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../a/logo.webp">
+<link rel="preload" href="../a/besley.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../a/site.css"><link rel="stylesheet" href="../a/pages.css">
+</head>
+<body class="bxp">
+<a class="logo" href="../"><img src="../a/logo.webp" width="64" height="64" alt="Fredrikson Farm home"></a>
+<nav class="nav" aria-label="Main"><button id="mb" aria-expanded="false" aria-controls="menu">Menu</button><a href="../#s1">Goats</a><a href="../#s2">Milk</a><a href="../flavors/">Cheese</a><a href="../#s4">Farm</a><a href="../stores/">Stores</a><a class="go" href="../box/" aria-current="page">Build a box</a></nav>
+<div id="menu"><div class="m"><a href="../#s1">Goats</a><a href="../#s2">Milk</a><a href="../flavors/">Cheese</a><a href="../#s4">Farm</a><a href="../stores/">Stores</a><a href="../box/">Build a box</a></div><div class="x"><a href="tel:+12072423226">(207) 242 3226</a><a href="mailto:fredriksonfarm@gmail.com">fredriksonfarm@gmail.com</a></div></div>
+<main class="bxl"><section class="see"><h1>Build a box</h1><canvas id="gl" aria-label="Your box. Tap a tub to take it out."></canvas><div id="flatbox" aria-hidden="true"></div><div id="count">0 of 6</div></section>
+<section class="do"><h2>How many tubs?</h2><div class="seg" id="size"><button data-n="4">4</button><button data-n="6">6</button><button data-n="8">8</button></div>
+<h2>Fill it</h2><p id="left" style="margin:-6px 0 12px"></p><div class="picks"><div class="pick" style="--c:#0b6fae"><button class="add" aria-label="Add Honey Blueberry"><img src="../a/t_blue.webp" width="560" height="458" alt="">Honey Blueberry<b></b></button><button class="sub" aria-label="Remove one Honey Blueberry">−</button></div><div class="pick" style="--c:#c0271c"><button class="add" aria-label="Add Jalapeño Popper"><img src="../a/t_jal.webp" width="560" height="458" alt="">Jalapeño Popper<b></b></button><button class="sub" aria-label="Remove one Jalapeño Popper">−</button></div><div class="pick" style="--c:#cf4a12"><button class="add" aria-label="Add Cranberry Orange"><img src="../a/t_cran.webp" width="560" height="458" alt="">Cranberry Orange<b></b></button><button class="sub" aria-label="Remove one Cranberry Orange">−</button></div><div class="pick" style="--c:#0c776b"><button class="add" aria-label="Add Thyme"><img src="../a/t_thyme.webp" width="560" height="458" alt="">Thyme<b></b></button><button class="sub" aria-label="Remove one Thyme">−</button></div><div class="pick" style="--c:#33801f"><button class="add" aria-label="Add Dill"><img src="../a/t_dill.webp" width="560" height="458" alt="">Dill<b></b></button><button class="sub" aria-label="Remove one Dill">−</button></div><div class="pick" style="--c:#6e6c10"><button class="add" aria-label="Add Garlic + Herb"><img src="../a/t_garlic.webp" width="560" height="458" alt="">Garlic + Herb<b></b></button><button class="sub" aria-label="Remove one Garlic + Herb">−</button></div><div class="pick" style="--c:#64287a"><button class="add" aria-label="Add Chive"><img src="../a/t_chive.webp" width="560" height="458" alt="">Chive<b></b></button><button class="sub" aria-label="Remove one Chive">−</button></div><div class="pick" style="--c:#c0132c"><button class="add" aria-label="Add Plain"><img src="../a/t_plain.webp" width="560" height="458" alt="">Plain<b></b></button><button class="sub" aria-label="Remove one Plain">−</button></div></div><p style="margin-top:8px"><button class="lnk" id="mixit">Fill it for me</button><button class="lnk" id="clear">Start over</button></p><p id="say" class="vh" role="status"></p>
+<h2>Make it yours</h2><div class="togs"><button class="tog" id="gift"><span>Gift wrap<small>Ribbon and a card with your note</small></span><i></i></button><button class="tog" id="club"><span>Cheese club<small>The same box, every month, stop any time</small></span><i></i></button></div>
+<h2>Pick a ship week</h2><div class="seg" id="weeks"></div>
+<div class="total"><p class="pr">Price: the farm decides</p><p id="sum"></p><p id="ship"></p><button class="btn" id="save"></button><p id="saved" role="status" class="cn"></p></div>
+<p class="cn" style="margin-top:18px">Concept only. Box sizes, gift wrap, the club, ship days and prices all wait on the farm. Online ordering isn’t open.</p></section></main>
+<footer><div class="in"><div><h2>Taste the next flavor first</h2><p class="why">One email when a new flavor lands, when the kids arrive in spring, and when there’s a recipe worth making.</p>
+<form id="news"><label for="email" class="vh">Email address</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com" required><button class="btn">Put me on the list</button></form><p id="msg" role="status"></p></div>
+<div><p>Give us a call or drop us a line.</p><a class="big2" href="tel:+12072423226">(207) 242 3226</a><a class="big2" href="mailto:fredriksonfarm@gmail.com">fredriksonfarm@gmail.com</a></div></div>
+<p class="base">© 2026 Fredrikson Farm, China, Maine. Design concept, not the live site.</p></footer>
+<script type="module" src="../a/js/box.js"></script>
+</body>
+</html>

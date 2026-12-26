@@ -1,0 +1,35 @@
+import './common.js';
+import {Scene,PerspectiveCamera} from 'three';
+import {F,FULL,JAL} from './flavors-data.js';
+import {A,base,renderer,kit,lights,envOf,blob,BH} from './tub.js';
+const $=s=>document.querySelector(s),still=matchMedia('(prefers-reduced-motion:reduce)').matches,B=new URL(base,location.href).href;
+const cl=(v,a,b)=>Math.min(b,Math.max(a,v));let cur=+document.body.dataset.i,spin=null;
+const fit=()=>{const h=$('#name'),s=h.firstElementChild,P=innerWidth<760;s.textContent=P?F[cur].n.replace(' ','\n'):F[cur].n;h.style.fontSize='200px';const w=s.offsetWidth,H=s.offsetHeight;h.style.fontSize=200*Math.min(innerWidth*(P?.92:.95)/w,innerHeight*(P?.23:.36)/H)+'px'};
+const show=(i,push,dir=1)=>{if(i===cur)return;const old=F[cur],f=F[i];cur=i;const b=document.body;
+ $('#fa').style.background=old.c;$('#fb').style.background=f.c;$('#fb').classList.remove('go');void $('#fb').offsetWidth;if(!still)$('#fb').classList.add('go');
+ document.documentElement.style.setProperty('--c',f.c);document.documentElement.style.setProperty('--d',f.d);
+ fit();const n=$('#name');n.classList.remove('w');void n.offsetWidth;n.classList.add('w');
+ $('#line').textContent=f.line;$('#num').innerHTML=f.stat[0]+(f.stat[1]?'<small>'+f.stat[1]+'</small>':'');$('#lab').textContent=f.stat[2];$('#award').textContent=f.award||'';
+ $('#taste').textContent=f.taste;$('#pair').innerHTML=f.pair.map(p=>'<li>'+p+'</li>').join('');$('#rt').textContent=f.rec[0];$('#rm').textContent=f.rec[2];$('#rs').innerHTML=f.rec[1].map(p=>'<li>'+p+'</li>').join('');
+ $('#ing').textContent=f.ing+'.';$('#nt').innerHTML=(f.k==='jal'?JAL:FULL).map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td><td>${r[2]||''}</td></tr>`).join('');
+ document.querySelectorAll('.st').forEach(a=>a.href=base+'stores/?flavor='+f.slug);document.querySelectorAll('.bx').forEach(a=>a.href=base+'box/?add='+f.k);
+ document.querySelectorAll('.fnm').forEach(e=>e.textContent=f.n);$('#shot').src=A('t_'+f.k+'.webp');$('#shot').alt='Tub of '+f.n+' chèvre';$('#rimg').src=A('t_'+f.k+'.webp');
+ const x=F[(i+1)%8];$('#next').href=base+'flavors/'+x.slug+'/';$('#next').style.background=x.c;$('#next span').textContent=x.n;$('#next').dataset.i=(i+1)%8;
+ document.querySelectorAll('.rail a').forEach((a,j)=>{j===i?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});const r=$('.rail'),a=r.children[i];r.scrollTo({left:a.offsetLeft-r.clientWidth/2+a.offsetWidth/2,behavior:still?'auto':'smooth'});
+ document.title=f.n+' Chèvre | Fredrikson Farm';if(push)history.pushState({i},'',B+'flavors/'+f.slug+'/');spin&&spin(i,dir)};
+document.addEventListener('click',e=>{const a=e.target.closest('.rail a,#next');if(!a||e.metaKey||e.ctrlKey)return;e.preventDefault();const i=+a.dataset.i;if(a.id==='next')scrollTo({top:0,behavior:still?'auto':'smooth'});show(i,true,i>cur?1:-1)});
+addEventListener('popstate',()=>{const s=location.pathname.split('/').filter(Boolean).pop(),i=F.findIndex(f=>f.slug===s);if(i>=0)show(i,false,i>cur?1:-1)});
+const mid=()=>{const r=$('.rail'),a=r.children[cur];r.scrollLeft=a.offsetLeft-r.clientWidth/2+a.offsetWidth/2};document.fonts.ready.then(()=>{fit();mid()});mid();addEventListener('resize',fit);fit();
+const three=()=>{const cv=$('#gl'),rn=renderer(cv),sc=new Scene,cam=new PerspectiveCamera(30,1,.1,60);lights(sc,envOf(rn));const K=kit(),t=K.tub(cur),sh=blob();sh.position.y=-BH/2-.02;sc.add(t,sh);
+ let W=1,H=1,vis=true,raf=0,ry=0,goal=0,vy=0,drag=null,last=0,T=0,pend=null,mx=0;
+ const size=()=>{W=cv.clientWidth;H=cv.clientHeight;if(!W||!H)return;rn.setPixelRatio(Math.min(devicePixelRatio||1,2));rn.setSize(W,H,false);cam.aspect=W/H;const tan=2*Math.tan(Math.PI/12),d=Math.max(1.72/(tan*.86),2.2/(tan*cam.aspect*(W<700?.8:.9)));cam.position.set(0,Math.sin(.165)*d+.06,Math.cos(.165)*d);cam.lookAt(0,W<700?-.12:.06,0);cam.updateProjectionMatrix();go()};
+ const draw=n=>{raf=0;const dt=Math.min(.05,(n-last)/1000||.016);last=n;T+=dt;if(!drag){vy=vy*.8+(goal-ry)*.028;ry+=vy}
+  if(pend!==null&&Math.abs(goal-ry)<Math.PI){t.set(pend);pend=null}
+  t.rotation.y=ry+mx*.18;t.rotation.z=cl(-vy*.9,-.25,.25);t.position.y=(still?0:Math.sin(T*1.3)*.015)+Math.min(.3,Math.abs(vy)*1.1);sh.material.opacity=1-t.position.y*1.6;rn.render(sc,cam);
+  if(!$('.stage').classList.contains('live'))$('.stage').classList.add('live');if(vis&&(!still||Math.abs(goal-ry)>.001||drag))raf=requestAnimationFrame(draw)};
+ const go=()=>{if(!raf)raf=requestAnimationFrame(draw)};K.dirty=go;
+ spin=(i,dir)=>{K.need(i);if(still){t.set(i);go();return}pend=i;goal+=dir*Math.PI*2;go()};
+ cv.onpointerdown=e=>{drag={x:e.clientX,s:e.clientX};go()};addEventListener('pointermove',e=>{if(e.pointerType==='mouse')mx=e.clientX/innerWidth*2-1;if(drag){const d=e.clientX-drag.x;drag.x=e.clientX;ry+=d*.011;vy=d*.011;go()}},{passive:true});
+ const up=()=>{if(!drag)return;const d=drag.x-drag.s;drag=null;if(Math.abs(d)>70){const k=d<0?1:7;show((cur+k)%8,true,d<0?-1:1)}go()};addEventListener('pointerup',up);addEventListener('pointercancel',up);
+ new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(vis)go()}).observe(cv);new ResizeObserver(size).observe(cv);K.common();K.need(cur).then(()=>{size();[1,7].forEach(k=>K.need((cur+k)%8))})};
+setTimeout(()=>{try{three()}catch(e){}},50);
