@@ -39,7 +39,7 @@ void main(){vec2 scr=v*R;vec2 p=c+(scr-R*.5)/sc;
  vec2 e=r-vec2(836.,520.);float w=exp(-dot(e/vec2(52.,34.),e/vec2(52.,34.)));r-=ch*w*vec2(8.*sin(t*8.),5.*cos(t*8.)-2.);
  vec2 l=(r-vec2(780.,325.))/vec2(30.,24.),k=(r-vec2(957.,341.))/vec2(34.,25.);r.y-=bl*24.*(exp(-dot(l,l)*1.1)+exp(-dot(k,k)*1.1));
  vec4 f=texture2D(F,clamp(r/S,.001,.999));f*=step(0.,r.y);
- vec3 o=b*(1.-f.a)+f.rgb;o*=1.-.62*smoothstep(.62,1.,v.y)*(1.-smoothstep(1.,2.4,z));
+ vec3 o=b*(1.-f.a)+f.rgb;o*=1.-mix(.62,.78,ph)*smoothstep(mix(.62,.54,ph),mix(1.,.94,ph),v.y)*(1.-smoothstep(1.,2.4,z));
  o=mix(o,vec3(.992,.988,.972),wh);gl_FragColor=vec4(o,1.);}`,
  {B:{value:null},F:{value:null},G:{value:null},X:{value:head.t},t:{value:0},eL:{value:0},eR:{value:0},bl:{value:0},ch:{value:0},z:{value:1},sc:{value:1},wh:{value:0},ta:{value:1},tz:{value:1},ph:{value:0},rise:{value:0},m:{value:new Vector2},R:{value:new Vector2},c:{value:new Vector2},fo:{value:new Vector2(985,455)}});
 const Tn=(i,pm)=>{const t=T(i);t.flipY=false;t.premultiplyAlpha=!!pm;return t};
@@ -104,8 +104,8 @@ const fbs=$$('#s4 .bt');
 const size=()=>{W=innerWidth;H=cv.clientHeight||innerHeight;P=W<760&&H>W;dpr=Math.min(devicePixelRatio||1,P?2:1.75);rn.setPixelRatio(dpr);rn.setSize(W,H,false);
  tops=sec.map(s=>s.offsetTop);hs=sec.map(s=>s.offsetHeight);tops.push(tops[4]+hs[4]);
  const g=goat.u;g.R.value.set(W,H);milk.u.R.value.set(W,H);g.ph.value=P?1:0;
- let s=P?W/455:cl(H*.88/689,W/1500,W/1300);const vw=W/s,vh=H/s;let cx=P?884:cl(865-.67*vw+vw/2,vw/2,1500-vw/2),cy=789-vh/2;const ear=(128-(cy-vh/2))/vh;if(ear<.13)cy=128-.13*vh+vh/2;g.sc.value=s;g.c.value.set(cx,cy);
- const pad=P?20:Math.min(72,W*.045);if(P){const z=W*.212;word(head,['Maine','goat','cheese'],z,'left',pad-z*.03,Math.max(78,H*(128-(cy-vh/2))/vh*1-z*2.02),.84)}else{const z=Math.min(W*.158,H*.255);word(head,['Maine','goat','cheese'],z,'left',pad-z*.04,Math.max(92,H*.115),.86)}
+ let s=P?W/455:cl(H*.88/689,W/1500,W/1300);const vw=W/s,vh=H/s;let cx=P?884:cl(865-.67*vw+vw/2,vw/2,1500-vw/2),cy=789-vh/2;const ear=(128-(cy-vh/2))/vh;/* phones: type and photo both give way so the goat never covers the headline */const hz=Math.min(W*.212,H*.115),ey=Math.max(H-W*1.4527,78+hz*2.02);if(P)cy=128+vh/2-ey/s;else if(ear<.13)cy=128-.13*vh+vh/2;g.sc.value=s;g.c.value.set(cx,cy);
+ const pad=P?20:Math.min(72,W*.045);if(P){const z=hz;word(head,['Maine','goat','cheese'],z,'left',pad-z*.03,Math.max(78,ey-z*2.02),.84)}else{const z=Math.min(W*.158,H*.255);word(head,['Maine','goat','cheese'],z,'left',pad-z*.04,Math.max(92,H*.115),.86)}
  cam.aspect=W/H;cam.updateProjectionMatrix();stCam.right=W;stCam.bottom=-H;stCam.updateProjectionMatrix();
  const va=P?720/1280:1280/720,a=W/H,fh=3,fw=fh*a;film.scale.set(fw,fh,1);film.material.uniforms.sz.value.set(a,1);film.material.uniforms.cr.value.copy(va>a?new Vector2(a/va,1):new Vector2(1,va/a));film.fd=fh/2/Math.tan(Math.PI/12);
  mk0='';mkRain();cur=-1;show(0);last=0};
