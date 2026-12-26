@@ -1,0 +1,54 @@
+import './common.js';
+import {Scene,PerspectiveCamera,Raycaster,Vector2,CanvasTexture,SRGBColorSpace,PlaneGeometry,CylinderGeometry,DoubleSide} from 'three';
+import {F} from './flavors-data.js';
+import {base,renderer,kit,lights,envOf,blob,BH,LD,Mesh,Group,BoxGeometry,MeshStandardMaterial} from './tub.js';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],still=matchMedia('(prefers-reduced-motion:reduce)').matches,KEYS=F.map(f=>f.k);
+let size=6,box=[],gift=false,club=false,week=0,sc3=null;
+/* a box lives in the address, so it can be shared */
+const read=()=>{const p=location.hash.slice(1).split('.');if([4,6,8].includes(+p[0])){size=+p[0];box=(p[1]||'').split('-').filter(k=>KEYS.includes(k)).slice(0,size);gift=p.includes('g');club=p.includes('c')}const a=new URLSearchParams(location.search).get('add');if(a&&KEYS.includes(a)&&!box.length)box=[a]};
+const write=()=>history.replaceState(null,'',location.pathname+'#'+[size,box.join('-'),gift?'g':'',club?'c':''].filter((x,i)=>i<2||x).join('.'));
+const days=()=>{const o=[],d=new Date;d.setHours(12,0,0,0);d.setDate(d.getDate()+((2-d.getDay()+7)%7||7));for(let i=0;i<4;i++){o.push(new Date(d));d.setDate(d.getDate()+7)}return o};const W=days(),fd=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const say=t=>$('#say').textContent=t;
+const draw=()=>{const left=size-box.length;$$('#size button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===size));
+ $('#count').textContent=left?`${box.length} of ${size}`:'Full';$('#left').textContent=left?(left===1?'One more tub to go.':`${left} more tubs to go.`):'That is a box. Tap a tub to swap it out.';
+ $$('.pick').forEach((p,i)=>{const n=box.filter(k=>k===KEYS[i]).length;p.querySelector('b').textContent=n||'';p.classList.toggle('on',n>0);p.querySelector('.add').disabled=!left;p.querySelector('.sub').disabled=!n});
+ $('#gift').setAttribute('aria-pressed',gift);$('#club').setAttribute('aria-pressed',club);
+ const c={};box.forEach(k=>c[k]=(c[k]||0)+1);$('#flatbox').style.setProperty('--n',size/2);$('#flatbox').innerHTML=Array.from({length:size},(_,i)=>box[i]?`<img src="${base}a/t_${box[i]}.webp" alt="">`:'<i></i>').join('');$('#sum').textContent=Object.keys(c).length?Object.entries(c).map(([k,n])=>n+' '+F[KEYS.indexOf(k)].n).join(', '):'Nothing in it yet.';
+ $('#ship').textContent=`Ships ${fd(W[week])}`+(club?', then every month':'')+(gift?', gift wrapped':'');$('#save').disabled=!!left;$('#save').textContent=left?'Fill the box to save it':'Copy a link to this box';write();sc3&&sc3()};
+const add=i=>{if(box.length>=size)return;box.push(KEYS[i]);say(F[i].n+' added. '+box.length+' of '+size);draw()},drop=at=>{const k=box[at];if(!k)return;box.splice(at,1);say(F[KEYS.indexOf(k)].n+' removed. '+box.length+' of '+size);draw()};
+$$('.pick').forEach((p,i)=>{p.querySelector('.add').onclick=()=>add(i);p.querySelector('.sub').onclick=()=>drop(box.lastIndexOf(KEYS[i]))});
+$$('#size button').forEach(b=>b.onclick=()=>{size=+b.dataset.n;box=box.slice(0,size);draw()});$('#gift').onclick=()=>{gift=!gift;draw()};$('#club').onclick=()=>{club=!club;draw()};
+$('#mixit').onclick=()=>{const o=[...KEYS].sort(()=>Math.random()-.5);box=[];for(let i=0;i<size;i++)box.push(o[i%8]);say('Filled with a mix of '+size);draw()};$('#clear').onclick=()=>{box=[];say('Box emptied');draw()};
+$('#weeks').innerHTML=W.map((d,i)=>`<button data-w="${i}" aria-pressed="${!i}">${fd(d)}</button>`).join('');$$('#weeks button').forEach(b=>b.onclick=()=>{week=+b.dataset.w;$$('#weeks button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
+$('#save').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('#saved').textContent='Link copied. Anyone who opens it sees this exact box.'}catch(e){$('#saved').textContent='Copy the address of this page. It holds this exact box.'}};
+addEventListener('hashchange',()=>{read();draw()});
+const three=()=>{const cv=$('#gl'),rn=renderer(cv),sc=new Scene,cam=new PerspectiveCamera(26,1,.1,120),K=kit();lights(sc,envOf(rn));const root=new Group;sc.add(root);
+ const out=new MeshStandardMaterial({color:0xcbab52,roughness:.7}),inn=new MeshStandardMaterial({color:0xfaf7ef,roughness:.8}),rib=new MeshStandardMaterial({color:0x5b1f2e,roughness:.45}),bow=new MeshStandardMaterial({color:0x5b1f2e,roughness:.45,side:DoubleSide}),slot=new MeshStandardMaterial({color:0xe6dfcd,roughness:.9});
+ const C=2.1,HT=1.05,tk=.07,crate=new Group,ribbon=new Group,sh=blob(1),slots=[];root.add(crate,ribbon,sh);
+ const tc=document.createElement('canvas');tc.width=1024;tc.height=160;const tx=new CanvasTexture(tc);tx.colorSpace=SRGBColorSpace;const word=()=>{const x=tc.getContext('2d');x.clearRect(0,0,1024,160);x.fillStyle='#1a1a1a';x.font='104px Cookie';x.textAlign='center';x.textBaseline='middle';x.fillText('Our goats, our milk, our cheese.',512,82);tx.needsUpdate=true};document.fonts.load('40px Cookie').then(()=>{word();go()});
+ let cols=0,rows=2,BW=1,BD=1,live=[],W0=1,H0=1,raf=0,last=0,T=0,vis=true,camD=20,camT=20,wrap=0,mx=0,my=0;
+ const bx=(w,h,d,m,x,y,z,g)=>{const o=new Mesh(new BoxGeometry(w,h,d),m);o.position.set(x,y,z);g.add(o);return o};
+ const spot=i=>[(i%cols-(cols-1)/2)*C,(Math.floor(i/cols)-(rows-1)/2)*C];
+ const build=()=>{const c=size/2;if(c===cols)return;cols=c;crate.clear();ribbon.clear();slots.length=0;BW=cols*C+.16;BD=rows*C+.16;const y=HT/2-BH/2-.08;
+  bx(BW,tk,BD,inn,0,-BH/2-.06,0,crate);[[BW+tk*2,HT,tk,0,BD/2+tk/2],[BW+tk*2,HT,tk,0,-BD/2-tk/2],[tk,HT,BD,BW/2+tk/2,0],[tk,HT,BD,-BW/2-tk/2,0]].forEach(([w,h,d,x,z])=>{bx(w,h,d,out,x,y,z,crate);const ix=x?x-Math.sign(x)*tk*.52:0,iz=z?z-Math.sign(z)*tk*.52:0;bx(x?tk*.1:w-tk*2,h-.01,z?tk*.1:d,inn,ix,y,iz,crate)});
+  const lab=new Mesh(new PlaneGeometry(Math.min(BW*.86,5.4),Math.min(BW*.86,5.4)*.156),new MeshStandardMaterial({map:tx,transparent:true,roughness:.7}));lab.position.set(0,y,BD/2+tk+.012);crate.add(lab);
+  for(let i=0;i<size;i++){const[x,z]=spot(i),m=new Mesh(K.G.bot,slot);m.rotation.x=-Math.PI/2;m.position.set(x,-BH/2-.02,z);crate.add(m);slots.push(m)}
+  const top=BH/2+LD+.22,rw=.42,rx=cols%2?C*.0+C/2:0;bx(rw,top+BH/2+.1,.03,rib,rx,(top-BH/2-.06)/2,BD/2+tk+.03,ribbon);bx(rw,top+BH/2+.1,.03,rib,rx,(top-BH/2-.06)/2,-BD/2-tk-.03,ribbon);bx(rw,.03,BD+tk*2+.09,rib,rx,top,0,ribbon);bx(BW+tk*2+.09,.03,rw,rib,0,top+.02,0,ribbon);bx(.03,top+BH/2+.1,rw,rib,BW/2+tk+.03,(top-BH/2-.06)/2,0,ribbon);bx(.03,top+BH/2+.1,rw,rib,-BW/2-tk-.03,(top-BH/2-.06)/2,0,ribbon);
+  [-1,1].forEach(s=>{const l=new Mesh(new CylinderGeometry(.44,.44,.4,40,1,true),bow);l.rotation.set(Math.PI/2,0,0);const h=new Group;h.add(l);h.scale.set(1.45,.72,1);h.rotation.z=s*.34;h.position.set(rx+s*.6,top+.42,0);ribbon.add(h);const e=bx(.9,.03,.36,rib,rx+s*.55,top+.12,.42,ribbon);e.rotation.set(.12,-s*.75,-s*.12)});bx(.3,.3,.44,rib,rx,top+.19,0,ribbon);
+  sh.scale.set(BW*1.5,BD*1.7,1);sh.position.y=-BH/2-.12;frame()};
+ const frame=()=>{const tan=2*Math.tan(cam.fov*Math.PI/360),asp=W0/H0;camT=Math.max((BW*.95+BD*.31+1.3)/(tan*asp)+BD*.4,(BD*.66+3.1)/tan)};
+ const sync=()=>{build();const want=box.map((k,i)=>({k,i}));
+  // keep tubs that already sit in the box, drop in the rest
+  const pool=live.filter(l=>!l.out),next=[];want.forEach(w=>{let j=pool.findIndex(l=>l.k===w.k&&l.i===w.i);if(j<0)j=pool.findIndex(l=>l.k===w.k);if(j>=0){const l=pool.splice(j,1)[0];l.i=w.i;next.push(l)}else{const ix=KEYS.indexOf(w.k);K.need(ix);const g=K.tub(ix),[x,z]=spot(w.i);g.position.set(x,still?0:6+w.i*.5,z);g.rotation.y=still?0:(Math.random()-.5)*2.4;root.add(g);next.push({k:w.k,i:w.i,g,v:0,r:g.rotation.y})}});
+  pool.forEach(l=>{l.out=1;l.v=9});live=[...next,...live.filter(l=>l.out)];go()};
+ const draw=n=>{raf=0;const dt=Math.min(.033,(n-last)/1000||.016);last=n;T+=dt;let busy=false;
+  live=live.filter(l=>{if(l.out){l.g.position.y+=l.v*dt;l.g.rotation.z+=dt*2;busy=true;if(l.g.position.y>8||still){root.remove(l.g);return false}return true}
+   const[x,z]=spot(l.i),p=l.g.position;p.x+=(x-p.x)*.16;p.z+=(z-p.z)*.16;l.v-=34*dt;p.y+=l.v*dt;if(p.y<0){p.y=0;l.v=Math.abs(l.v)>2?-l.v*.32:0}l.g.rotation.y*=.93;l.g.rotation.x=cl(l.v*.006);if(p.y>.002||Math.abs(x-p.x)+Math.abs(z-p.z)>.004||Math.abs(l.g.rotation.y)>.004)busy=true;return true});
+  slots.forEach((s,i)=>s.visible=i>=box.length);wrap+=((gift?1:0)-wrap)*(still?1:.14);ribbon.visible=wrap>.02;ribbon.position.y=(1-wrap)*3.2;ribbon.scale.setScalar(.6+.4*wrap);if(Math.abs((gift?1:0)-wrap)>.003)busy=true;
+  camD+=(camT-camD)*(still?1:.1);if(Math.abs(camT-camD)>.01)busy=true;const el=.70+my*.05,az=-.32+mx*.16+(still?0:Math.sin(T*.4)*.03);cam.position.set(Math.sin(az)*Math.cos(el)*camD,Math.sin(el)*camD,Math.cos(az)*Math.cos(el)*camD);cam.lookAt(0,-.05,0);rn.render(sc,cam);cv.classList.add('live');if(vis&&(busy||!still))raf=requestAnimationFrame(draw)};
+ const cl=v=>Math.max(-.2,Math.min(.2,v)),go=()=>{if(!raf)raf=requestAnimationFrame(draw)};K.dirty=go;
+ const fitc=()=>{W0=cv.clientWidth;H0=cv.clientHeight;if(!W0||!H0)return;rn.setPixelRatio(Math.min(devicePixelRatio||1,2));rn.setSize(W0,H0,false);cam.aspect=W0/H0;cam.setViewOffset(W0,H0,0,-H0*(innerWidth<=900?.075:.09),W0,H0);cam.updateProjectionMatrix();frame();go()};
+ const ray=new Raycaster,hit=e=>{const r=cv.getBoundingClientRect();ray.setFromCamera(new Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);const L=live.filter(l=>!l.out),h=ray.intersectObjects(L.map(l=>l.g),true)[0];if(!h)return null;let o=h.object;while(o&&!L.some(l=>l.g===o))o=o.parent;return L.find(l=>l.g===o)};
+ cv.onclick=e=>{const l=hit(e);if(l)drop(l.i)};cv.onpointermove=e=>{if(e.pointerType!=='mouse')return;mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1;cv.style.cursor=hit(e)?'pointer':'default';go()};
+ new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(vis)go()}).observe(cv);new ResizeObserver(fitc).observe(cv);K.common();sc3=sync;fitc();sync();camD=camT*1.25;document.body.classList.add('b3')};
+read();draw();setTimeout(()=>{try{three()}catch(e){console.error(e);document.body.classList.add('b2')}},50);
